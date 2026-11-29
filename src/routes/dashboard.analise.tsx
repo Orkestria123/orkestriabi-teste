@@ -121,7 +121,7 @@ export function Page() {
     [periodosA, periodosB],
   );
 
-  const { profile } = useAuth();
+  const { profile, tenant } = useAuth();
   const tenantId = profile?.tenant_id ?? null;
   const cgEstrutura = useCapitalGiroEstrutura(tenantId, companyId ?? "", periodosB);
 
@@ -297,7 +297,16 @@ export function Page() {
                 </Card>
               );
             }
-            return <CapitalGiroEstrutural dados={cgEstrutura} />;
+            return (
+              <CapitalGiroEstrutural
+                dados={cgEstrutura}
+                empresa={company?.razao_social ?? company?.name ?? "Empresa"}
+                periodo={labelB}
+                escritorio={tenant?.name ?? "Orkestria BI"}
+                corPrimaria={tenant?.primary_color}
+                logoUrl={tenant?.logo_url}
+              />
+            );
           })()}
         </TabsContent>
 

@@ -1,5 +1,8 @@
 # Roadmap — ajustes BI (25/09/2026)
 
+## Capital de Giro — exportações 29/11
+- [x] Exportar a tabela consultada em Excel e relatório completo em PDF, respeitando empresa, períodos e identidade do escritório; quatro testes e downloads reais da Alumiconte conferidos, com PDF de quatro páginas inspecionado.
+
 ## Participantes ECD e Natursuc — 28/11
 - [x] Revisadas 52 ECDs de 17 empresas; 30.435 contas preservadas individualmente em 12 empresas, nenhum vínculo analítico ECD para AGG e nenhuma colisão restante; classificações individuais preservadas. Rotina idempotente com código de origem completo; 26 testes aprovados.
 - [x] Natursuc: abertura de 31/07/2025 já incorpora resultado jan–jul; corrigido resultado duplicado de R$ 2.523.556,86 sem alterar originais. Reaplicados 36 meses, todos equilibrados nas duas visões; dezembro R$ 66.355.062,20, conta individual e celular conferidos, sem erros de execução.

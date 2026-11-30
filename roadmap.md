@@ -1,5 +1,10 @@
 # Roadmap — ajustes BI (25/09/2026)
 
+## Conferência do diário — fornecedores e lote 30/11
+- [x] Corrigidas 12 contas automáticas de fornecedores no Ativo (11 Pipeor e 1 Benfatto) e 1 cliente sob Fornecedores na Transpio; códigos e nomes preservados, todos na classificação individual correta.
+- [x] Seleção por página ou acumulada entre páginas e alocação em lote em Clientes/Fornecedores Nacionais ou Estrangeiros; fluxo real Pipeor conferido.
+- [x] Reprocessamento de todas as divergências automáticas da empresa preservando manuais e nacional/estrangeiro, sem incluir contas sem alocação; nenhuma divergência restante no Open e Balanços Pipeor/Benfatto/Transpio equilibrados em todos os meses e visões.
+
 ## Capital de Giro — exportações 29/11
 - [x] Exportar a tabela consultada em Excel e relatório completo em PDF, respeitando empresa, períodos e identidade do escritório; quatro testes e downloads reais da Alumiconte conferidos, com PDF de quatro páginas inspecionado.
 

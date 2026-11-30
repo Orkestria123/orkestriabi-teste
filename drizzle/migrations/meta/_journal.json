@@ -568,6 +568,20 @@
       "when": 1795827774202,
       "tag": "0080_ecd_participantes_separar_colisoes",
       "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1796056055991,
+      "tag": "0081_diario_alocacao_lote_e_divergentes",
+      "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1796056583822,
+      "tag": "0082_diario_reprocessar_so_grupo_divergente",
+      "breakpoints": true
     }
   ]
 }

@@ -29,3 +29,5 @@
 - Balance consistency validates every available month and each view independently using the displayed statement engine; missing or invalid totals never count as balanced and cent-level discrepancies cannot cancel across months.
 - Intra-year accounting opening snapshots replace the preceding accounting result in BP; include any result retained in that snapshot and subsequent movements, while managerial adjustments remain independent, preventing duplicate profit after split ECD files.
 - ECD participants use company-scoped identities preserving the full source code; preserve explicit mappings and source analytical granularity, so suffix collisions and shared aggregate templates cannot merge unrelated participants.
+- DRE presentation rows come from estrutura_padrao keyed by plan classification; tenants whose plan uses different accumulator codes (e.g. Beltrami 3.90.99) get their own estrutura rows instead of code branches.
+- Diary participant groups follow the client's own trial balance when its codes overlap the default ranges; such allocations are saved as manual so divergence reprocessing preserves them.

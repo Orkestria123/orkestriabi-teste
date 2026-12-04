@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { useMemo, useState } from "react";
 import { VisaoBadge } from "@/components/visao-toggle";
 import { useVisaoGerencial } from "@/hooks/use-visao-gerencial";
+import { useAuth } from "@/hooks/use-auth";
 import { conferirTotaisBalanco } from "@/lib/diario/consistencia-balanco";
 import { ConsistenciaBalanco } from "@/components/consistencia-balanco";
 
@@ -44,6 +45,7 @@ export const Route = createFileRoute("/dashboard/balanco")({ component: Page, he
   ] }) });
 
 export function Page() {
+  const { tenant } = useAuth();
   const [exportView, setExportView] = useState<StatementView>();
   const { companyId, company } = useDashboardCompany();
   const { periodos } = useFilters();
@@ -134,7 +136,7 @@ export function Page() {
         basePeriod={periodosBp[0]}
         avBaseCodigo="Total do Ativo"
         variante="bp"
-        padraoMaxNivel={3}
+        padraoMaxNivel={tenant?.slug === "beltrami" ? 2 : 3}
         lados
       />
 

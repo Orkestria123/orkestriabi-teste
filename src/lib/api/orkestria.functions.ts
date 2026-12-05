@@ -3,37 +3,6 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 /**
- * Bootstrap: o PRIMEIRO usuário a chamar essa função recebe o papel
- * de orkestria_admin (se ninguém ainda tem). Caso contrário, exige
- * que o chamador já seja orkestria_admin.
- */
-export const claimOrkestriaAdmin = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { count } = await supabaseAdmin
-      .from("user_roles")
-      .select("id", { count: "exact", head: true })
-      .eq("role", "orkestria_admin");
-
-    if ((count ?? 0) > 0) {
-      // já existe — só admin pode escalar
-      const { data: isAdmin } = await supabaseAdmin
-        .from("user_roles")
-        .select("id")
-        .eq("user_id", context.userId)
-        .eq("role", "orkestria_admin")
-        .maybeSingle();
-      if (!isAdmin) throw new Error("Forbidden");
-    }
-
-    await supabaseAdmin
-      .from("user_roles")
-      .upsert({ user_id: context.userId, role: "orkestria_admin" }, { onConflict: "user_id,role" });
-    return { ok: true };
-  });
-
-/**
  * Cria um novo tenant + usuário admin do tenant.
  * Requer orkestria_admin.
  */
@@ -130,21 +99,8 @@ export const createClientUser = createServerFn({ method: "POST" })
       .maybeSingle();
     if (!company) throw new Error("Empresa não encontrada");
 
-    // verifica que chamador é tenant_admin do mesmo tenant
-    const { data: callerProfile } = await supabaseAdmin
-      .from("profiles")
-      .select("tenant_id")
-      .eq("id", context.userId)
-      .maybeSingle();
-    const { data: isTenantAdmin } = await supabaseAdmin
-      .from("user_roles")
-      .select("id")
-      .eq("user_id", context.userId)
-      .eq("role", "tenant_admin")
-      .maybeSingle();
-    if (!isTenantAdmin || callerProfile?.tenant_id !== company.tenant_id) {
-      throw new Error("Forbidden");
-    }
+    const { tenantId, isOrk } = await assertGestorTenant(supabaseAdmin, context.userId);
+    if (!isOrk && tenantId !== company.tenant_id) throw new Error("Forbidden");
 
     const { data: userResp, error: uErr } = await supabaseAdmin.auth.admin.createUser({
       email: data.email,
@@ -401,8 +357,17 @@ async function assertGestorTenant(supabaseAdmin: any, callerId: string) {
     .maybeSingle();
   const tenantAdminOf = roles?.find((r: any) => r.role === "tenant_admin")?.tenant_id ?? null;
   const tenantId = prof?.tenant_id ?? tenantAdminOf;
-  if (!isOrk && !tenantAdminOf) throw new Error("Forbidden");
   if (!tenantId) throw new Error("Usuário sem escritório vinculado");
+  const { data: vinculo } = await supabaseAdmin
+    .from("tenant_usuarios")
+    .select("role")
+    .eq("user_id", callerId)
+    .eq("tenant_id", tenantId)
+    .maybeSingle();
+  const papelAtivo = vinculo?.role ?? roles?.find(
+    (r: any) => r.role === "tenant_admin" && r.tenant_id === tenantId,
+  )?.role ?? null;
+  if (!isOrk && papelAtivo !== "tenant_admin") throw new Error("Forbidden");
   return { tenantId: tenantId as string, isOrk: !!isOrk };
 }
 

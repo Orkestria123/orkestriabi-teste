@@ -16,6 +16,7 @@ import {
   YAxis,
 } from "recharts";
 import { useBiQuery as useQuery } from "@/lib/demo/query";
+import { useIsDemo } from "@/lib/demo/context";
 import { useServerFn } from "@tanstack/react-start";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -37,6 +38,7 @@ import { Button } from "@/components/ui/button";
 import { formatPercentuaisTexto } from "@/lib/format";
 
 interface Props {
+  companyId: string | undefined;
   ind: IndicadorEmpresa;
   serie: SeriePonto[]; // já no modo de exibição (aplicarModo) — visão contábil (ou única)
   valor: number | null;
@@ -100,6 +102,7 @@ function faixasNoMesmoEscalar(faixas: Faixas | null | undefined, modo: ModoAnali
 }
 
 export function IndicadorCardCliente({
+  companyId,
   ind,
   serie,
   valor,
@@ -114,6 +117,7 @@ export function IndicadorCardCliente({
 
 }: Props) {
   const uid = useId().replace(/:/g, "");
+  const demo = useIsDemo();
   const isComparativo = visao === "comparativo" && !!serieGerencial;
   const cor = FAIXA_COLOR[faixa];
   const corGer = FAIXA_COLOR[faixaGerencial ?? "neutro"];
@@ -158,14 +162,15 @@ export function IndicadorCardCliente({
     .map((p) => `${p.periodo.slice(0, 7)}:${p.valor == null ? "-" : p.valor.toFixed(4)}`)
     .join("|");
   const { data: analise, isLoading: analiseLoading } = useQuery({
-    queryKey: ["indic-explicacao", ind.id, faixaParaAnalise, chaveSerie, visao],
-    enabled: serieParaAnalise.some((p) => p.valor != null && isFinite(p.valor)),
+    queryKey: ["indic-explicacao", companyId, ind.id, faixaParaAnalise, chaveSerie, visao],
+    enabled: !demo && !!companyId && serieParaAnalise.some((p) => p.valor != null && isFinite(p.valor)),
     staleTime: 24 * 60 * 60_000,
     gcTime: 24 * 60 * 60_000,
     retry: 0,
     queryFn: () =>
       explicarFn({
         data: {
+          companyId: companyId!,
           nome: nomeParaAnalise,
           categoria: ind.categoria,
           formulaTexto,

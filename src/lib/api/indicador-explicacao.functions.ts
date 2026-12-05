@@ -5,8 +5,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { assertPodeLerEmpresa } from "@/lib/api/acesso.server";
 
 const InputSchema = z.object({
+  companyId: z.string().uuid(),
   nome: z.string(),
   categoria: z.string().optional().default(""),
   formulaTexto: z.string().optional().default(""),
@@ -38,7 +40,8 @@ const FAIXA_LABEL: Record<string, string> = {
 export const explicarIndicador = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => InputSchema.parse(input))
-  .handler(async ({ data }) => {
+  .handler(async ({ context, data }) => {
+    await assertPodeLerEmpresa(context, data.companyId);
     const validos = data.serie.filter((p) => p.valor != null && isFinite(p.valor!)) as Array<{
       periodo: string;
       valor: number;

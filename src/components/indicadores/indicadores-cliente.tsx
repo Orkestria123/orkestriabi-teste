@@ -241,6 +241,7 @@ export function IndicadoresClienteGrid({
             {items.map((c) => (
               <IndicadorCardCliente
                 key={c.ind.id}
+                companyId={companyId}
                 ind={c.ind}
                 serie={c.serie}
                 valor={c.valor}

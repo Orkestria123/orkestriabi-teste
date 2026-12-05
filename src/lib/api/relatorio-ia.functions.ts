@@ -3,6 +3,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { assertGestor } from "@/lib/api/acesso.server";
 
 const CHAVES = ["escritorio", "empresa", "resumo", "dre", "bp", "custos", "dfc", "caixa", "patrimonio", "indicadores", "faturamento", "notas", "conclusoes"] as const;
 
@@ -81,7 +82,8 @@ export const gerarTextosRelatorio = createServerFn({ method: "POST" })
     perfilEmpresa: z.string().max(6000).default(""), perfilEscritorio: z.string().max(6000).default(""),
     numeros: z.string().max(30000),
   }).parse(i))
-  .handler(async ({ data }) => {
+  .handler(async ({ context, data }) => {
+    await assertGestor(context);
     const prompt = promptUsuario(data);
     let p = await viaPerplexity(prompt).catch((e) => {
       console.error("[relatorio-ia] perplexity exceção", String(e?.message ?? e));

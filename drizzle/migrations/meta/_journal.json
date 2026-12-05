@@ -582,6 +582,48 @@
       "when": 1796056583822,
       "tag": "0082_diario_reprocessar_so_grupo_divergente",
       "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1796465689811,
+      "tag": "0083_separar_papeis_por_escritorio",
+      "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1796465704793,
+      "tag": "0084_proteger_masters_e_campos_de_acesso",
+      "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "7",
+      "when": 1796465733615,
+      "tag": "0085_bloquear_escritas_sem_gestao_nas_tabelas",
+      "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "7",
+      "when": 1796465763953,
+      "tag": "0086_restringir_logos_e_relatorios",
+      "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1796465785864,
+      "tag": "0087_restringir_upload_de_imagens_aos_gestores",
+      "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1796465795683,
+      "tag": "0088_isolar_arquivos_contabeis_por_empresa",
+      "breakpoints": true
     }
   ]
 }

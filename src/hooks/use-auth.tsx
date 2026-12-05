@@ -3,8 +3,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useRouter } from "@tanstack/react-router";
 import { useIsDemo, DEMO_TENANT, DEMO_COMPANY } from "@/lib/demo/context";
 import demoLogo from "@/assets/open-demo-logo.png.asset.json";
+import { papelPrincipal, type AppRole } from "@/lib/acesso";
 
-export type AppRole = "orkestria_admin" | "tenant_admin" | "client";
+export type { AppRole } from "@/lib/acesso";
 
 export interface Profile {
   id: string;
@@ -98,8 +99,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
     setProfile((prof as Profile) ?? null);
-    const r = roles?.[0]?.role as AppRole | undefined;
-    setRole(r ?? null);
+    const r = papelPrincipal((roles ?? []).map((item) => item.role as AppRole));
+    setRole(r);
     if (prof?.tenant_id) {
       const { data: t } = await supabase
         .from("tenants")
@@ -111,7 +112,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (logoUrl && !/^https?:\/\//.test(logoUrl)) {
           const { data: signed } = await supabase.storage
             .from("tenant-logos")
-            .createSignedUrl(logoUrl, 60 * 60 * 24 * 7);
+            .createSignedUrl(logoUrl, 60 * 60);
           logoUrl = signed?.signedUrl ?? null;
         }
         setTenant({ ...(t as Tenant), logo_url: logoUrl });

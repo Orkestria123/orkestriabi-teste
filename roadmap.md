@@ -1,5 +1,14 @@
 # Roadmap — ajustes BI (25/09/2026)
 
+## Segurança e administradores masters — 05/12
+- [ ] Reservar administração geral a Georg, Marcos e Marina; manter administradores de escritório somente no próprio escritório.
+- [ ] Impedir autoelevação a administrador geral e alteração dos próprios campos de perfil que controlam acesso.
+- [ ] Exigir gestão do escritório/empresa em todas as alterações contábeis, De-Para, DFC, plano de contas, indicadores e agregações.
+- [ ] Impedir leitura financeira por usuário sem escritório ou sem vínculo com a empresa.
+- [ ] Restringir cadastros de usuários, IA e busca de imagens; bloquear acessos do servidor a endereços internos.
+- [ ] Restringir logotipos e reduzir a validade dos links de relatórios; revisar caminhos irmãos com a mesma permissão.
+- [ ] Testar negações e fluxos legítimos, repetir a varredura e resolver os achados corrigidos.
+
 ## Conferência do diário — fornecedores e lote 30/11
 - [x] Corrigidas 12 contas automáticas de fornecedores no Ativo (11 Pipeor e 1 Benfatto) e 1 cliente sob Fornecedores na Transpio; códigos e nomes preservados, todos na classificação individual correta.
 - [x] Seleção por página ou acumulada entre páginas e alocação em lote em Clientes/Fornecedores Nacionais ou Estrangeiros; fluxo real Pipeor conferido.

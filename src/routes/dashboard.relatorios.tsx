@@ -51,7 +51,7 @@ export function Page() {
       finally { setGenerating(false); }
       return;
     }
-    const { data, error } = await supabase.storage.from("relatorios").createSignedUrl(path, 600);
+    const { data, error } = await supabase.storage.from("relatorios").createSignedUrl(path, 60);
     if (error || !data) return toast.error("Não foi possível abrir o relatório.");
     window.open(data.signedUrl, "_blank");
   };

@@ -6,6 +6,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { assertGestor } from "@/lib/api/acesso.server";
+import { normalizarUrlPublica, validarUrlPublica } from "@/lib/url-publica";
 
 const InputSchema = z.object({
   site: z.string().min(3),
@@ -16,16 +18,7 @@ const InputSchema = z.object({
 const LIMITE_TEXTO = 8000;
 
 function normalizarUrl(v: string): string | null {
-  const s = v.trim();
-  if (!s) return null;
-  const comProtocolo = /^https?:\/\//i.test(s) ? s : `https://${s}`;
-  try {
-    const u = new URL(comProtocolo);
-    if (!/^[\w-]+(\.[\w-]+)+$/.test(u.hostname)) return null;
-    return u.toString();
-  } catch {
-    return null;
-  }
+  return normalizarUrlPublica(v);
 }
 
 /** Remove script/style/nav/rodapé e tags, devolvendo só o texto legível. */
@@ -57,17 +50,19 @@ function decodificar(s: string): string {
 }
 
 async function baixar(url: string, timeoutMs = 12000): Promise<string | null> {
+  if (!(await validarUrlPublica(url))) return null;
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const res = await fetch(url, {
       signal: ctrl.signal,
-      redirect: "follow",
+      redirect: "manual",
       headers: {
         "User-Agent": "Mozilla/5.0 (compatible; OrkestriaBI/1.0; +perfil)",
         Accept: "text/html,application/xhtml+xml",
       },
     });
+    if (res.status >= 300 && res.status < 400) return null;
     if (!res.ok) return null;
     const tipo = res.headers.get("content-type") ?? "";
     if (tipo && !tipo.includes("html") && !tipo.includes("text")) return null;
@@ -170,7 +165,8 @@ const TextoSchema = z.object({
 export const gerarPerfilDeTexto = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => TextoSchema.parse(input))
-  .handler(async ({ data }) => {
+  .handler(async ({ context, data }) => {
+    await assertGestor(context);
     const texto = data.texto.trim().slice(0, LIMITE_TEXTO);
     if (texto.replace(/\s/g, "").length < 60) {
       return {
@@ -193,7 +189,8 @@ export const gerarPerfilDeTexto = createServerFn({ method: "POST" })
 export const gerarPerfilDoSite = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => InputSchema.parse(input))
-  .handler(async ({ data }) => {
+  .handler(async ({ context, data }) => {
+    await assertGestor(context);
     const url = normalizarUrl(data.site);
     if (!url) {
       return { ok: false as const, erro: "Endereço de site inválido. Confira e tente novamente." };
@@ -335,14 +332,16 @@ function candidatasFoto(html: string, base: string): string[] {
 }
 
 async function baixarImagem(url: string): Promise<{ dataUrl: string; origem: string } | null> {
+  if (!(await validarUrlPublica(url))) return null;
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 10000);
   try {
     const res = await fetch(url, {
       signal: ctrl.signal,
-      redirect: "follow",
+      redirect: "manual",
       headers: { "User-Agent": "Mozilla/5.0 (compatible; OrkestriaBI/1.0; +perfil)" },
     });
+    if (res.status >= 300 && res.status < 400) return null;
     if (!res.ok) return null;
     const tipo = (res.headers.get("content-type") ?? "").split(";")[0].trim();
     if (!tipo.startsWith("image/")) return null;
@@ -372,7 +371,8 @@ async function primeiraQueBaixa(urls: string[]) {
 export const capturarImagensDoSite = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => ImagensSchema.parse(input))
-  .handler(async ({ data }) => {
+  .handler(async ({ context, data }) => {
+    await assertGestor(context);
     const url = normalizarUrl(data.site);
     if (!url) return { ok: false as const, erro: "Endereço de site inválido. Confira e tente novamente." };
 

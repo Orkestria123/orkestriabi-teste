@@ -9,7 +9,6 @@ import { toast } from "sonner";
 import { registrarAcesso } from "@/lib/api/auditoria.functions";
 import { useAuth } from "@/hooks/use-auth";
 import { ArrowRight, Loader2 } from "lucide-react";
-import { claimOrkestriaAdmin } from "@/lib/api/orkestria.functions";
 import logoAsset from "@/assets/orkestria-logo.png.asset.json";
 
 export const Route = createFileRoute("/auth")({
@@ -25,7 +24,7 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
-  const { userId, loading: authLoading, refresh } = useAuth();
+  const { userId, loading: authLoading } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -47,17 +46,6 @@ function AuthPage() {
       toast.error(e.message || "Erro ao autenticar");
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleClaimAdmin = async () => {
-    try {
-      await claimOrkestriaAdmin();
-      await refresh();
-      toast.success("Você agora é Orkestria Super Admin");
-      navigate({ to: "/orkestria-admin", replace: true });
-    } catch (e: any) {
-      toast.error(e.message || "Falha");
     }
   };
 

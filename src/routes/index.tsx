@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { claimOrkestriaAdmin } from "@/lib/api/orkestria.functions";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
@@ -21,9 +20,8 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { loading, userId, role, refresh, tenant, tenantsDisponiveis, trocarTenant } = useAuth();
+  const { loading, userId, role, tenant, tenantsDisponiveis, trocarTenant } = useAuth();
   const navigate = useNavigate();
-  const [claiming, setClaiming] = useState(false);
   const [escolhendo, setEscolhendo] = useState<boolean | null>(null);
   const [trocando, setTrocando] = useState<string | null>(null);
 
@@ -91,19 +89,6 @@ function Index() {
     );
   }
 
-  const handleClaim = async () => {
-    setClaiming(true);
-    try {
-      await claimOrkestriaAdmin();
-      await refresh();
-      toast.success("Você agora é Orkestria Super Admin");
-      navigate({ to: "/orkestria-admin", replace: true });
-    } catch (e: any) {
-      toast.error(e.message || "Falha ao reivindicar admin");
-      setClaiming(false);
-    }
-  };
-
   const handleSignOut = async () => {
     await supabase.auth.signOut();
     navigate({ to: "/auth", replace: true });
@@ -126,12 +111,9 @@ function Index() {
         </div>
         <h1 className="text-xl font-bold tracking-tight">Conta sem acesso atribuído</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Sua conta foi criada mas ainda não está vinculada a um escritório ou empresa.
-          Se você é o primeiro usuário da plataforma, reivindique o acesso de Super Admin.
+          Sua conta foi criada, mas ainda não está vinculada a um escritório ou empresa.
+          Solicite o acesso a Georg, Marcos ou Marina, os administradores gerais da plataforma.
         </p>
-        <Button className="mt-6 w-full" onClick={handleClaim} disabled={claiming}>
-          {claiming ? <Loader2 className="h-4 w-4 animate-spin" /> : "Tornar-me Orkestria Super Admin"}
-        </Button>
         <Button variant="ghost" className="mt-2 w-full" onClick={handleSignOut}>
           Sair
         </Button>

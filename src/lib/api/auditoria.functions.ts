@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { assertGestor, assertPodeLerEmpresa } from "@/lib/api/acesso.server";
 
 /** Registra o evento de login/logout do usuário autenticado. */
 export const registrarAcesso = createServerFn({ method: "POST" })
@@ -33,6 +34,7 @@ export const registrarExclusao = createServerFn({ method: "POST" })
       .parse(input),
   )
   .handler(async ({ context, data }) => {
+    await assertGestor(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { gravarLog } = await import("./auditoria.server");
     await gravarLog(supabaseAdmin, {
@@ -58,6 +60,7 @@ export const registrarAcessoEmpresa = createServerFn({ method: "POST" })
       .parse(input),
   )
   .handler(async ({ context, data }) => {
+    await assertPodeLerEmpresa(context, data.company_id);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { gravarLog } = await import("./auditoria.server");
     await gravarLog(supabaseAdmin, {

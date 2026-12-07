@@ -99,7 +99,7 @@ export const createClientUser = createServerFn({ method: "POST" })
       .maybeSingle();
     if (!company) throw new Error("Empresa não encontrada");
 
-    const { tenantId, isOrk } = await assertGestorTenant(supabaseAdmin, context.userId);
+    const { tenantId, isOrk } = await assertGestorTenant(supabaseAdmin, context.userId, company.tenant_id);
     if (!isOrk && tenantId !== company.tenant_id) throw new Error("Forbidden");
 
     const { data: userResp, error: uErr } = await supabaseAdmin.auth.admin.createUser({
@@ -123,6 +123,11 @@ export const createClientUser = createServerFn({ method: "POST" })
     await supabaseAdmin
       .from("user_roles")
       .insert({ user_id: newUid, role: "client", tenant_id: company.tenant_id });
+    await supabaseAdmin.from("usuario_empresas").insert({
+      user_id: newUid,
+      tenant_id: company.tenant_id,
+      company_id: data.company_id,
+    });
 
     return { ok: true };
   });
@@ -344,7 +349,7 @@ export const deleteSpedFile = createServerFn({ method: "POST" })
 /**
  * Helper: valida que o chamador é tenant_admin (ou orkestria_admin) e devolve o tenant alvo.
  */
-async function assertGestorTenant(supabaseAdmin: any, callerId: string) {
+async function assertGestorTenant(supabaseAdmin: any, callerId: string, tenantSolicitado?: string) {
   const { data: roles } = await supabaseAdmin
     .from("user_roles")
     .select("role, tenant_id")
@@ -356,7 +361,7 @@ async function assertGestorTenant(supabaseAdmin: any, callerId: string) {
     .eq("id", callerId)
     .maybeSingle();
   const tenantAdminOf = roles?.find((r: any) => r.role === "tenant_admin")?.tenant_id ?? null;
-  const tenantId = prof?.tenant_id ?? tenantAdminOf;
+  const tenantId = tenantSolicitado ?? prof?.tenant_id ?? tenantAdminOf;
   if (!tenantId) throw new Error("Usuário sem escritório vinculado");
   const { data: vinculo } = await supabaseAdmin
     .from("tenant_usuarios")

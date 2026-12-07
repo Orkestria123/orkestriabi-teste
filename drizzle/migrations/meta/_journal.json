@@ -624,6 +624,48 @@
       "when": 1796465795683,
       "tag": "0088_isolar_arquivos_contabeis_por_empresa",
       "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "7",
+      "when": 1796603988814,
+      "tag": "0089_restringir_contas_novas_do_diario_aos_gestores",
+      "breakpoints": true
+    },
+    {
+      "idx": 90,
+      "version": "7",
+      "when": 1796604003941,
+      "tag": "0090_restringir_contas_novas_da_empresa_aos_gestores",
+      "breakpoints": true
+    },
+    {
+      "idx": 91,
+      "version": "7",
+      "when": 1796604066226,
+      "tag": "0091_exigir_gestao_em_rotinas_de_escrita_legadas",
+      "breakpoints": true
+    },
+    {
+      "idx": 92,
+      "version": "7",
+      "when": 1796604091859,
+      "tag": "0092_isolar_consultas_de_dfc_e_escopo",
+      "breakpoints": true
+    },
+    {
+      "idx": 93,
+      "version": "7",
+      "when": 1796604110834,
+      "tag": "0093_restringir_resumos_e_grupos_do_plano",
+      "breakpoints": true
+    },
+    {
+      "idx": 94,
+      "version": "7",
+      "when": 1796604136811,
+      "tag": "0094_preservar_acesso_legado_e_finalizar_guardas",
+      "breakpoints": true
     }
   ]
 }

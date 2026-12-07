@@ -4081,6 +4081,10 @@ export type Database = {
       }
       pode_gerenciar_tenant: { Args: { _tenant_id: string }; Returns: boolean }
       pode_ler_empresa: { Args: { _company_id: string }; Returns: boolean }
+      pode_ler_escopo: {
+        Args: { _company_id: string; _tenant_id: string }
+        Returns: boolean
+      }
       pode_ler_tenant: { Args: { _tenant_id: string }; Returns: boolean }
       pode_tenant: { Args: { _tenant_id: string }; Returns: boolean }
       prefixo_empresa: { Args: { _company_id: string }; Returns: string }

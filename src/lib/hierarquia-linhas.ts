@@ -11,6 +11,15 @@
 
 export interface LinhaHierarquica {
   nivel: number;
+  lado?: "ativo" | "passivo";
+}
+
+export function nivelPadraoDaLinha(
+  row: Pick<LinhaHierarquica, "lado">,
+  nivelGeral: number,
+  nivelPassivo?: number,
+): number {
+  return row.lado === "passivo" ? (nivelPassivo ?? nivelGeral) : nivelGeral;
 }
 
 export function filhosDiretos(rows: LinhaHierarquica[], index: number): number[] {

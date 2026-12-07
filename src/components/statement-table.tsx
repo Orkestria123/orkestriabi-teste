@@ -31,6 +31,7 @@ import {
   ehRotuloResultadoExercicio,
   rotuloResultadoDasColunas,
 } from '@/lib/diario/build-statements';
+import { nivelPadraoDaLinha } from '@/lib/hierarquia-linhas';
 
 export interface StatementRow {
   linha_ordem: number;
@@ -40,6 +41,7 @@ export interface StatementRow {
   is_subtotal: boolean;
   values: Record<string, number>;
   valuesGer?: Record<string, number>;
+  lado?: 'ativo' | 'passivo';
 }
 
 interface StatementTableProps {
@@ -55,6 +57,8 @@ interface StatementTableProps {
   variante?: 'dre' | 'bp' | 'dfc';
   /** Profundidade da visualização Padrão. BP usa 2 se omitido; Ativo pode passar 3. */
   padraoMaxNivel?: number;
+  /** Exceção do Padrão para o lado Passivo + PL do Balanço. */
+  padraoMaxNivelPassivo?: number;
   /** Grupos que o Padrão mantém recolhidos (comparação sem acento, por parte do nome). */
   padraoRecolherRotulos?: string[];
   onDrilldownClick?: (codigoConta: string, descricao: string) => void;
@@ -233,6 +237,7 @@ function expandPadrao(
   variante: "dre" | "bp" | "dfc" = "dre",
   padraoMaxNivel?: number,
   padraoRecolherRotulos?: string[],
+  padraoMaxNivelPassivo?: number,
 ): Set<string> {
   const set = new Set<string>();
   // DRE/DFC: grupos da demonstração (nível 0) abertos.
@@ -241,7 +246,8 @@ function expandPadrao(
   const recolher = padraoRecolherRotulos?.map(normalizaRotulo);
   rows.forEach((row, index) => {
     if (directChildren(rows, index).length === 0) return;
-    if (row.nivel > maxNivel) return;
+    const nivelLimite = nivelPadraoDaLinha(row, maxNivel, padraoMaxNivelPassivo);
+    if (row.nivel > nivelLimite) return;
     // Grupos marcados para recolher ficam fechados no Padrão (ex.: Deduções da Receita Bruta).
     if (
       recolher?.some((rotulo) =>
@@ -301,6 +307,7 @@ export function StatementTable({
   initialExpandLevel = 1,
   variante = 'dre',
   padraoMaxNivel,
+  padraoMaxNivelPassivo,
   padraoRecolherRotulos,
   onDrilldownClick,
   emMilhares = false,
@@ -317,12 +324,12 @@ export function StatementTable({
   const estruturaKey = rows.map((r) => rowId(r)).join("|");
   const recolherKey = padraoRecolherRotulos?.join("|") ?? "";
   const [expandedRows, setExpandedRows] = useState<Set<string>>(() =>
-    expandPadrao(rows, variante, padraoMaxNivel, padraoRecolherRotulos),
+    expandPadrao(rows, variante, padraoMaxNivel, padraoRecolherRotulos, padraoMaxNivelPassivo),
   );
   useEffect(() => {
-    setExpandedRows(expandPadrao(rows, variante, padraoMaxNivel, padraoRecolherRotulos));
+    setExpandedRows(expandPadrao(rows, variante, padraoMaxNivel, padraoRecolherRotulos, padraoMaxNivelPassivo));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [estruturaKey, variante, padraoMaxNivel, recolherKey]);
+  }, [estruturaKey, variante, padraoMaxNivel, padraoMaxNivelPassivo, recolherKey]);
 
   const [drilldownExpanded, setDrilldownExpanded] = useState<Set<number>>(new Set());
 
@@ -462,9 +469,9 @@ export function StatementTable({
   }, [rows]);
 
   const padrao = useMemo(
-    () => expandPadrao(rows, variante, padraoMaxNivel, padraoRecolherRotulos),
+    () => expandPadrao(rows, variante, padraoMaxNivel, padraoRecolherRotulos, padraoMaxNivelPassivo),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [rows, variante, padraoMaxNivel, recolherKey],
+    [rows, variante, padraoMaxNivel, padraoMaxNivelPassivo, recolherKey],
   );
   const ehPadrao = sameSet(expandedRows, padrao);
   const tudoExpandido =
@@ -481,7 +488,7 @@ export function StatementTable({
         : "livre";
 
   const aplicarPadrao = () =>
-    setExpandedRows(expandPadrao(rows, variante, padraoMaxNivel, padraoRecolherRotulos));
+    setExpandedRows(expandPadrao(rows, variante, padraoMaxNivel, padraoRecolherRotulos, padraoMaxNivelPassivo));
   const recolherTudo = () => setExpandedRows(new Set());
   const expandirTudo = () => setExpandedRows(new Set(idsComFilhos));
   const abertoMax = nivelAbertoMax(rows, expandedRows);

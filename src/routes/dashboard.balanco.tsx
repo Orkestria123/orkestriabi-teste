@@ -75,8 +75,8 @@ export function Page() {
   const bpRows = useMemo(() => {
     const desloc = 1_000_000;
     return [
-      ...ativoRows,
-      ...passivoRows.map((r) => ({ ...r, linha_ordem: r.linha_ordem + desloc })),
+      ...ativoRows.map((r) => ({ ...r, lado: "ativo" as const })),
+      ...passivoRows.map((r) => ({ ...r, lado: "passivo" as const, linha_ordem: r.linha_ordem + desloc })),
     ];
   }, [ativoRows, passivoRows]);
 
@@ -136,7 +136,8 @@ export function Page() {
         basePeriod={periodosBp[0]}
         avBaseCodigo="Total do Ativo"
         variante="bp"
-        padraoMaxNivel={tenant?.slug === "beltrami" ? 2 : 3}
+        padraoMaxNivel={3}
+        padraoMaxNivelPassivo={tenant?.slug === "beltrami" ? 2 : 3}
         lados
       />
 

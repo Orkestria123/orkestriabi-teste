@@ -1,5 +1,9 @@
 # Roadmap — ajustes BI (25/09/2026)
 
+## Balanço Beltrami e Aramdos Masutti Copat — 07/12
+- [ ] Recuar um nível somente no Passivo da visualização padrão do Balanço da Beltrami, mantendo o Ativo como antes.
+- [ ] Validar todos os meses e visões da Aramdos Masutti Copat, identificar se o resultado do exercício causa diferença e corrigir sem alterar originais indevidamente.
+
 ## Segurança e administradores masters — 05/12
 - [ ] Reservar administração geral a Georg, Marcos e Marina; manter administradores de escritório somente no próprio escritório.
 - [ ] Impedir autoelevação a administrador geral e alteração dos próprios campos de perfil que controlam acesso.

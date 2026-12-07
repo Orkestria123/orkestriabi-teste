@@ -666,6 +666,20 @@
       "when": 1796604136811,
       "tag": "0094_preservar_acesso_legado_e_finalizar_guardas",
       "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "7",
+      "when": 1796672598180,
+      "tag": "0095_fechar_rotinas_internas_sem_chamada_direta",
+      "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "7",
+      "when": 1796672648694,
+      "tag": "0096_permitir_logo_do_proprio_escritorio",
+      "breakpoints": true
     }
   ]
 }

@@ -1,17 +1,17 @@
 # Roadmap — ajustes BI (25/09/2026)
 
 ## Balanço Beltrami e Aramdos Masutti Copat — 07/12
-- [ ] Recuar um nível somente no Passivo da visualização padrão do Balanço da Beltrami, mantendo o Ativo como antes.
-- [ ] Validar todos os meses e visões da Aramdos Masutti Copat, identificar se o resultado do exercício causa diferença e corrigir sem alterar originais indevidamente.
+- [x] Somente o Passivo da Beltrami recua para o nível 2; Ativo permanece no nível 3. Testes e tela real da Rota Inox confirmaram a diferença de expansão.
+- [x] Aramdos: diferença fixa de R$ 481.762,23 causada por abertura incompleta. Reaplicação autorizada gravou 250 aberturas com soma zero; 11 meses equilibrados nas visões Contábil, Gerencial e Comparativa. Novembro: Ativo = Passivo + PL = R$ 7.746.592,21.
 
 ## Segurança e administradores masters — 05/12
-- [ ] Reservar administração geral a Georg, Marcos e Marina; manter administradores de escritório somente no próprio escritório.
-- [ ] Impedir autoelevação a administrador geral e alteração dos próprios campos de perfil que controlam acesso.
-- [ ] Exigir gestão do escritório/empresa em todas as alterações contábeis, De-Para, DFC, plano de contas, indicadores e agregações.
-- [ ] Impedir leitura financeira por usuário sem escritório ou sem vínculo com a empresa.
-- [ ] Restringir cadastros de usuários, IA e busca de imagens; bloquear acessos do servidor a endereços internos.
-- [ ] Restringir logotipos e reduzir a validade dos links de relatórios; revisar caminhos irmãos com a mesma permissão.
-- [ ] Testar negações e fluxos legítimos, repetir a varredura e resolver os achados corrigidos.
+- [x] Administração geral limitada às contas confirmadas de Georg, Marcos e Marina; gestão local dos demais administradores preservada.
+- [x] Autoelevação removida e campos de acesso do próprio perfil protegidos pelos vínculos oficiais; tentativas reais recusadas.
+- [x] Escritas contábeis, De-Para, DFC, plano, indicadores e agregações exigem gestão, com segunda trava nas tabelas; 16 rotinas apontadas revisadas.
+- [x] Leituras financeiras validam empresa, escritório e vínculo; cliente temporário leu somente a Rota Inox e não leu outra empresa.
+- [x] Cadastros, IA e busca de imagens restritos; destinos internos e redirecionamentos bloqueados, com testes.
+- [x] Logotipos separados por escritório e links de relatórios válidos por 60 segundos; caminhos irmãos revisados.
+- [x] Verificação básica sem problemas e 25 achados profundos resolvidos; testes de gestor, cliente, master e arquivos concluídos.
 
 ## Conferência do diário — fornecedores e lote 30/11
 - [x] Corrigidas 12 contas automáticas de fornecedores no Ativo (11 Pipeor e 1 Benfatto) e 1 cliente sob Fornecedores na Transpio; códigos e nomes preservados, todos na classificação individual correta.

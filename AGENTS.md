@@ -31,3 +31,4 @@
 - ECD participants use company-scoped identities preserving the full source code; preserve explicit mappings and source analytical granularity, so suffix collisions and shared aggregate templates cannot merge unrelated participants.
 - DRE presentation rows come from estrutura_padrao keyed by plan classification; tenants whose plan uses different accumulator codes (e.g. Beltrami 3.90.99) get their own estrutura rows instead of code branches.
 - Diary participant groups follow the client's own trial balance when its codes overlap the default ranges; such allocations are saved as manual so divergence reprocessing preserves them.
+- Authorization derives the active tenant role from tenant_usuarios before legacy user_roles, reserves global administration to the approved master accounts, and reinforces manager-only writes with table triggers so security-definer routines cannot bypass tenant or client boundaries.

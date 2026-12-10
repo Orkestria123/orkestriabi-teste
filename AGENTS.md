@@ -1,5 +1,7 @@
 # Architecture rules
 
+- Apply CSP in the server entry, including errors, with per-response hashes for generated inline bootstrap scripts and no shared HTML caching; only this project's editor previews may be framed by trusted Lovable origins, so published pages reject third-party framing without breaking hydration.
+
 - EBIT/EBITDA formulas resolve company overrides before tenant defaults, with company-isolated request caches, so account-specific addbacks never change other companies.
 
 - Diary participant allocation creates company-scoped individual accounts and identity mappings; resolve company participants before tenant defaults across both balance-sheet sides so shared numeric codes cannot inherit another company's group.

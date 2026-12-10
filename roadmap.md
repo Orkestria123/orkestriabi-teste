@@ -1,5 +1,10 @@
 # Roadmap — ajustes BI (25/09/2026)
 
+## Cabeçalhos de segurança — 10/12
+- [x] Aplicar CSP com hashes por resposta, bloqueio de enquadramento por terceiros e Permissions-Policy, preservando o editor e o BI.
+- [x] Conferir tabelas públicas sem RLS e leituras irrestritas: nenhuma tabela sem RLS; quatro políticas de leitura autenticada apenas em catálogos de referência.
+- [x] Cabeçalhos e 7 testes específicos aprovados; entrada e Balanço demonstrativo carregam sob política restrita, e script não autorizado foi bloqueado. Domínio oficial ainda depende de publicação e releitura dos cabeçalhos após publicar.
+
 ## Balanço Beltrami e Aramdos Masutti Copat — 07/12
 - [x] Somente o Passivo da Beltrami recua para o nível 2; Ativo permanece no nível 3. Testes e tela real da Rota Inox confirmaram a diferença de expansão.
 - [x] Aramdos: diferença fixa de R$ 481.762,23 causada por abertura incompleta. Reaplicação autorizada gravou 250 aberturas com soma zero; 11 meses equilibrados nas visões Contábil, Gerencial e Comparativa. Novembro: Ativo = Passivo + PL = R$ 7.746.592,21.

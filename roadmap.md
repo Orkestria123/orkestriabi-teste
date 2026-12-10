@@ -1,5 +1,9 @@
 # Roadmap — ajustes BI (25/09/2026)
 
+## Auditoria RPC e isolamento real — 10/12
+- [x] Revisadas 13 RPCs de consulta financeira: todas SECURITY DEFINER, search_path público fixo, execução anônima negada e checagem interna de empresa/escopo; auxiliares DFC sem execução direta por usuários e plano_escopo com autorização.
+- [x] Duas contas temporárias independentes, gestores locais sem administração geral nos escritórios reais Open e Beltrami: 26 consultas próprias válidas e 26 tentativas cruzadas bloqueadas; cinco tabelas por direção sem linhas alheias; parâmetros mistos recusados. Telas autenticadas exibem balanços próprios e não abrem empresa alheia. Quatro testes de papéis aprovados; dados contábeis preservados. Evidências e limites em .lovable/reviews/auditoria-isolamento-2026-12-10.md.
+
 ## Cabeçalhos de segurança — 10/12
 - [x] Aplicar CSP com hashes por resposta, bloqueio de enquadramento por terceiros e Permissions-Policy, preservando o editor e o BI.
 - [x] Conferir tabelas públicas sem RLS e leituras irrestritas: nenhuma tabela sem RLS; quatro políticas de leitura autenticada apenas em catálogos de referência.

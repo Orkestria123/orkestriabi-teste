@@ -37,3 +37,4 @@
 - Client permissions live in usuario_permissoes per tenant (missing row = enabled) and gate BI navigation, pages, view toggles and exports; data isolation still relies on RLS, never on these flags.
 - Client consultation functions inherit permissions within one tenant; individual overrides take precedence, effective permissions are resolved for the authenticated active membership, and function assignments never grant administrative roles or company access.
 - Large ECD file deletion removes ECD child rows in authorized batches before deleting the import, and child-row guards accept cascade deletes after the parent guard, avoiding timeouts without weakening access checks.
+- ECD closure inspection is callable by authenticated users only after internal tenant and company management checks, because the client application pipeline calls it directly and blanket revocation blocks authorized imports.

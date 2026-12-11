@@ -1,7 +1,7 @@
 # Roadmap — ajustes BI (25/09/2026)
 
 ## Carregamento ECD e grade por função — 11/12
-- [ ] Identificar a falha ao carregar a ECD da Mangueplast: a importação 102026.txt contém 404 contas, 2.568 saldos e 345.371 lançamentos, em estado importado; sem erro recente nos registros consultados. Aguarda mensagem da etapa que trava ou arquivo do usuário, sem reaplicar dados reais.
+- [x] Mangueplast: reproduzido 403 «permission denied for function ecd_marcar_encerramento» na sessão autenticada. Migração 0102 restitui execução autenticada com validação interna de gestão do tenant e empresa; anon permanece bloqueado. Etapa real da importação retornou 200 e tela ECD conferida sem erros; seis testes aprovados. Arquivo permanece em espera: não reaplicados saldos ou diário reais durante a verificação.
 - [x] Grade em Usuários → Permissões com funções personalizadas, função superior, atribuição aos clientes e origem de cada permissão; exceção individual > função > ancestrais > padrão. Masters e gestão local preservados; listagem limitada ao escritório ativo.
 - [x] Treze testes aprovados; gestor temporário criou duas funções, definiu hierarquia, atribuiu ao cliente pela grade e releu após atualizar. Cliente temporário confirmou herança, exceção individual, nenhuma empresa de outro escritório e escrita em funções recusada. Telas computador/celular conferidas; funções, atribuições e acessos de teste removidos.
 

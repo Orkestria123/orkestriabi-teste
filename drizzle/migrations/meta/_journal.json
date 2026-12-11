@@ -715,6 +715,13 @@
       "when": 1797020821850,
       "tag": "0101_indices_funcoes_permissoes",
       "breakpoints": true
+    },
+    {
+      "idx": 102,
+      "version": "7",
+      "when": 1797021201480,
+      "tag": "0102_ecd_encerramento_acesso_autorizado",
+      "breakpoints": true
     }
   ]
 }

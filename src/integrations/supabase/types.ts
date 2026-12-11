@@ -3285,6 +3285,49 @@ export type Database = {
           },
         ]
       }
+      usuario_permissoes: {
+        Row: {
+          habilitado: boolean
+          id: string
+          permissao: string
+          tenant_id: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          habilitado?: boolean
+          id?: string
+          permissao: string
+          tenant_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          habilitado?: boolean
+          id?: string
+          permissao?: string
+          tenant_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "usuario_permissoes_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "usuario_permissoes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never

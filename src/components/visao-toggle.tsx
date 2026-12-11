@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { usePermissoes } from "@/hooks/use-permissoes";
 import { useVisaoGerencial, type Visao } from "@/hooks/use-visao-gerencial";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +20,10 @@ export function VisaoToggle({
   className?: string;
 }) {
   const { visao, setVisao } = useVisaoGerencial();
+  const pode = usePermissoes();
+  const gerencialOk = pode("visao_gerencial");
+  useEffect(() => { if (!gerencialOk && visao !== "contabil") setVisao("contabil"); }, [gerencialOk, visao, setVisao]);
+  if (!gerencialOk) return null;
   return (
     <div
       className={cn(

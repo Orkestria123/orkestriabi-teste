@@ -1,3 +1,5 @@
+import { usePermissoes } from "@/hooks/use-permissoes";
+import { permissaoDaRota } from "@/lib/permissoes";
 import { FileText, ChevronsUpDown, Check } from "lucide-react";
 import { toast } from "sonner";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
@@ -64,6 +66,7 @@ const CONFIG_ITEMS_BI: NavItem[] = [
 ];
 
 const ORK_NAV: NavItem[] = [
+  { to: "/admin", label: "Painel do escritório", icon: Building2 },
   { to: "/orkestria-admin", label: "Visão geral", icon: LayoutDashboard },
   { to: "/orkestria-admin/tenants", label: "Tenants", icon: Briefcase },
 ];
@@ -100,7 +103,7 @@ export function AppTopNav({
   actions?: React.ReactNode;
 }) {
   const demo = useIsDemo();
-  const { profile, tenant, signOut, isCliente, tenantsDisponiveis, trocarTenant } = useAuth();
+  const { role, profile, tenant, signOut, isCliente, tenantsDisponiveis, trocarTenant } = useAuth();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -115,11 +118,17 @@ export function AppTopNav({
     variant === "orkestria"
       ? ORK_NAV
       : variant === "admin"
-        ? ADMIN_NAV
+        ? role === "orkestria_admin"
+        ? [...ADMIN_NAV, { to: "/orkestria-admin/tenants", label: "Escritórios", icon: Briefcase }]
+        : ADMIN_NAV
         : multiEmpresa
           ? [...CLIENT_NAV, { to: "/dashboard/comparativo-empresas", label: "Consolidado Empresas", icon: Building2 }]
           : CLIENT_NAV;
-  const items = demo ? baseItems.map((item) => ({ ...item, to: item.to.replace("/dashboard", "/demo") })) : baseItems;
+  const pode = usePermissoes();
+  const visiveis = variant === "client"
+    ? baseItems.filter((item) => { const k = permissaoDaRota(item.to); return !k || pode(k); })
+    : baseItems;
+  const items = demo ? visiveis.map((item) => ({ ...item, to: item.to.replace("/dashboard", "/demo") })) : baseItems;
 
   const brandName =
     variant === "orkestria" ? "Orkestria" : tenant?.name ?? "Orkestria BI";

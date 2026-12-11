@@ -1,3 +1,6 @@
+import { usePermissoes } from "@/hooks/use-permissoes";
+import { permissaoDaRota } from "@/lib/permissoes";
+import { useRouterState } from "@tanstack/react-router";
 import { FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
@@ -222,7 +225,7 @@ function DashboardLayout() {
             <PeriodSync companyId={selectedCompany} />
             <FilterBar />
             <div className="p-3 sm:p-4">
-              <Outlet />
+              <PaginaPermitida />
             </div>
           </>
         )}
@@ -277,4 +280,18 @@ function PeriodSync({ companyId }: { companyId: string | null }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data]);
   return null;
+}
+
+function PaginaPermitida() {
+  const pathname = useRouterState({ select: (st) => st.location.pathname });
+  const pode = usePermissoes();
+  const chave = permissaoDaRota(pathname);
+  if (chave && !pode(chave)) {
+    return (
+      <div className="py-16 text-center text-sm text-muted-foreground">
+        Esta consulta não está habilitada para o seu usuário. Fale com o escritório para liberar o acesso.
+      </div>
+    );
+  }
+  return <Outlet />;
 }

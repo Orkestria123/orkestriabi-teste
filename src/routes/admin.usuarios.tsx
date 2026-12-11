@@ -16,7 +16,9 @@ import {
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { Plus, Trash2, Pencil, Building2, Search } from "lucide-react";
+import { Plus, Trash2, Pencil, Building2, Search, ShieldCheck } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { BLOCOS_PERMISSAO, permitido, type MapaPermissoes, type PermissaoKey } from "@/lib/permissoes";
 import { toast } from "sonner";
 import { createUsuario, updateUsuario, deleteUserAccount } from "@/lib/api/orkestria.functions";
 import { useAuth } from "@/hooks/use-auth";
@@ -46,6 +48,7 @@ function Page() {
   const [deleting, setDeleting] = useState<string | null>(null);
   const [editing, setEditing] = useState<UsuarioRow | null>(null);
   const [creating, setCreating] = useState<Tipo | null>(null);
+  const [permissoesDe, setPermissoesDe] = useState<UsuarioRow | null>(null);
 
   const { data: companies } = useQuery({
     queryKey: ["companies"],
@@ -146,11 +149,13 @@ function Page() {
             showEmpresas
             deleting={deleting}
             onEdit={setEditing}
+            onPermissoes={setPermissoesDe}
             onDelete={handleDelete}
           />
         </TabsContent>
       </Tabs>
 
+      <PermissoesDialog user={permissoesDe} onClose={() => setPermissoesDe(null)} />
       <UsuarioDialog
         open={!!creating || !!editing}
         user={editing}
@@ -164,8 +169,9 @@ function Page() {
 }
 
 function UserTable({
-  rows, selfId, showEmpresas, deleting, onEdit, onDelete,
+  rows, selfId, showEmpresas, deleting, onEdit, onDelete, onPermissoes,
 }: {
+  onPermissoes?: (u: UsuarioRow) => void;
   rows: UsuarioRow[];
   selfId: string | null;
   showEmpresas: boolean;
@@ -207,6 +213,11 @@ function UserTable({
                 </td>
               )}
               <td className="px-4 py-3 text-right whitespace-nowrap">
+                {onPermissoes && (
+                  <Button variant="ghost" size="icon" className="h-8 w-8" title="Permissões" aria-label="Permissões" onClick={() => onPermissoes(u)}>
+                    <ShieldCheck className="h-4 w-4" />
+                  </Button>
+                )}
                 <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onEdit(u)}>
                   <Pencil className="h-4 w-4" />
                 </Button>
@@ -474,5 +485,105 @@ function VinculadosOutros() {
         </div>
       ))}
     </Card>
+  );
+}
+
+function PermissoesDialog({ user, onClose }: { user: UsuarioRow | null; onClose: () => void }) {
+  const { tenant } = useAuth();
+  const qc = useQueryClient();
+  const [mapa, setMapa] = useState<MapaPermissoes>({});
+  const [salvando, setSalvando] = useState(false);
+  const tenantId = tenant?.id;
+
+  const { data } = useQuery({
+    queryKey: ["usuario-permissoes", user?.id, tenantId],
+    enabled: !!user && !!tenantId,
+    queryFn: async (): Promise<MapaPermissoes> => {
+      const { data, error } = await supabase
+        .from("usuario_permissoes")
+        .select("permissao, habilitado")
+        .eq("user_id", user!.id)
+        .eq("tenant_id", tenantId!);
+      if (error) throw error;
+      return Object.fromEntries((data ?? []).map((r) => [r.permissao, r.habilitado]));
+    },
+  });
+  useEffect(() => { setMapa(data ?? {}); }, [data]);
+
+  const alternar = (key: PermissaoKey, v: boolean) => setMapa((m) => ({ ...m, [key]: v }));
+  const bloco = (keys: PermissaoKey[], v: boolean) =>
+    setMapa((m) => ({ ...m, ...Object.fromEntries(keys.map((k) => [k, v])) }));
+
+  const salvar = async () => {
+    if (!user || !tenantId) return;
+    setSalvando(true);
+    try {
+      const linhas = BLOCOS_PERMISSAO.flatMap((b) => b.itens).map((i) => ({
+        tenant_id: tenantId, user_id: user.id, permissao: i.key,
+        habilitado: permitido(mapa, i.key), updated_at: new Date().toISOString(),
+      }));
+      const { error } = await supabase
+        .from("usuario_permissoes")
+        .upsert(linhas, { onConflict: "tenant_id,user_id,permissao" });
+      if (error) throw error;
+      toast.success("Permissões salvas");
+      qc.invalidateQueries({ queryKey: ["usuario-permissoes"] });
+      onClose();
+    } catch (e: any) { toast.error(e.message || "Não foi possível salvar as permissões"); }
+    finally { setSalvando(false); }
+  };
+
+  return (
+    <Dialog open={!!user} onOpenChange={(o) => { if (!o) onClose(); }}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+        <DialogHeader>
+          <DialogTitle>Permissões — {user?.full_name ?? user?.email}</DialogTitle>
+          <DialogDescription>
+            O cliente sempre vê apenas as empresas vinculadas, em modo leitura. Escolha o que fica habilitado.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-4">
+          {BLOCOS_PERMISSAO.map((b) => {
+            const keys = b.itens.map((i) => i.key);
+            const todos = keys.every((k) => permitido(mapa, k));
+            return (
+              <div key={b.titulo} className="rounded-md border">
+                <div className="flex items-center justify-between gap-2 bg-muted/30 px-3 py-2">
+                  <div className="min-w-0">
+                    <div className="text-sm font-medium">{b.titulo}</div>
+                    <div className="text-xs text-muted-foreground">{b.descricao}</div>
+                  </div>
+                  <Button type="button" variant="ghost" size="sm" onClick={() => bloco(keys, !todos)}>
+                    {todos ? "Desabilitar bloco" : "Habilitar bloco"}
+                  </Button>
+                </div>
+                <table className="w-full text-sm">
+                  <tbody>
+                    {b.itens.map((i) => {
+                      const on = permitido(mapa, i.key);
+                      return (
+                        <tr key={i.key} className="border-t">
+                          <td className="px-3 py-2">{i.label}</td>
+                          <td className="px-3 py-2 text-right text-xs text-muted-foreground w-32">
+                            {on ? "Habilitado" : "Não habilitado"}
+                          </td>
+                          <td className="px-3 py-2 w-14 text-right">
+                            <Switch checked={on} onCheckedChange={(v) => alternar(i.key, v)} aria-label={i.label} />
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            );
+          })}
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>Cancelar</Button>
+          <Button onClick={salvar} disabled={salvando}>{salvando ? "Salvando..." : "Salvar permissões"}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

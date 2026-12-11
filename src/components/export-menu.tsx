@@ -7,6 +7,7 @@ import type { StatementRow } from "@/components/statement-table";
 import { exportStatementPDF, exportStatementXLSX } from "@/lib/exports";
 import type { StatementView } from "@/lib/statement-view";
 import { useVisaoGerencial } from "@/hooks/use-visao-gerencial";
+import { usePermissoes } from "@/hooks/use-permissoes";
 import { useAuth } from "@/hooks/use-auth";
 
 interface Props {
@@ -20,9 +21,11 @@ interface Props {
 
 export function ExportMenu({ rows, periods, filename, title, subtitle, view }: Props) {
   const { tenant } = useAuth();
+  const pode = usePermissoes();
   const { visao } = useVisaoGerencial();
   const ready = !!view && view.rows.length > 0 && view.rows.every(row => rows.includes(row.source));
   const exportTitle = `${title} — ${visao === "comparativo" ? "Comparativo Contábil / Gerencial" : visao === "gerencial" ? "Gerencial" : "Contábil"}`;
+  if (!pode("exportar")) return null;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>

@@ -680,6 +680,20 @@
       "when": 1796672648694,
       "tag": "0096_permitir_logo_do_proprio_escritorio",
       "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "7",
+      "when": 1796988033439,
+      "tag": "0097_usuario_permissoes",
+      "breakpoints": true
+    },
+    {
+      "idx": 98,
+      "version": "7",
+      "when": 1796988047635,
+      "tag": "0098_usuario_permissoes_desempenho",
+      "breakpoints": true
     }
   ]
 }

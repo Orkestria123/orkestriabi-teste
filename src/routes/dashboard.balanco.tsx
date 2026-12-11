@@ -44,6 +44,9 @@ export const Route = createFileRoute("/dashboard/balanco")({ component: Page, he
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }) });
 
+// O Passivo da Beltrami abre um nível mais recolhido, inclusive quando um master consulta a empresa.
+const BELTRAMI_TENANT_ID = "e2096fbe-f527-4180-8e0b-6937db909920";
+
 export function Page() {
   const { tenant } = useAuth();
   const [exportView, setExportView] = useState<StatementView>();
@@ -137,7 +140,7 @@ export function Page() {
         avBaseCodigo="Total do Ativo"
         variante="bp"
         padraoMaxNivel={3}
-        padraoMaxNivelPassivo={tenant?.slug === "beltrami" ? 2 : 3}
+        padraoMaxNivelPassivo={tenant?.slug === "beltrami" || company?.tenant_id === BELTRAMI_TENANT_ID ? 2 : 3}
         lados
       />
 

@@ -38,7 +38,7 @@ function Index() {
       sessionStorage.getItem("orkestria:tenant-escolhido") !== "1";
     setEscolhendo(precisaEscolher);
     if (precisaEscolher) return;
-    if (role === "orkestria_admin") navigate({ to: "/orkestria-admin", replace: true });
+    if (role === "orkestria_admin") navigate({ to: "/admin", replace: true });
     else if (role === "tenant_admin") navigate({ to: "/admin", replace: true });
     else if (role === "client")
       navigate({ to: "/dashboard", search: { company: undefined }, replace: true });

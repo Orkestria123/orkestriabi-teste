@@ -14,13 +14,10 @@ export function usePermissoes() {
     enabled: ativo,
     queryFn: async (): Promise<MapaPermissoes> => {
       const { data, error } = await supabase
-        .from("usuario_permissoes")
-        .select("permissao, habilitado")
-        .eq("user_id", userId!)
-        .eq("tenant_id", tenant!.id);
+        .rpc("minhas_permissoes_efetivas");
       if (error) throw error;
-      return Object.fromEntries((data ?? []).map((r) => [r.permissao, r.habilitado]));
+      return (data ?? {}) as MapaPermissoes;
     },
   });
-  return (key: PermissaoKey) => (ativo ? permitido(data, key) : true);
+  return (key: PermissaoKey) => (ativo ? data !== undefined && permitido(data, key) : true);
 }

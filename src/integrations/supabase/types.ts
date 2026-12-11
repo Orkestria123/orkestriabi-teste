@@ -1507,6 +1507,46 @@ export type Database = {
           },
         ]
       }
+      funcoes_acesso: {
+        Row: {
+          id: string
+          nome: string
+          parent_id: string | null
+          permissoes: NonNullable<Json>
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          nome: string
+          parent_id?: string | null
+          permissoes?: NonNullable<Json>
+          tenant_id: string
+        }
+        Update: {
+          id?: string
+          nome?: string
+          parent_id?: string | null
+          permissoes?: NonNullable<Json>
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "funcoes_acesso_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "funcoes_acesso_tenant_id_parent_id_fkey"
+            columns: ["tenant_id", "parent_id"]
+            isOneToOne: false
+            referencedRelation: "funcoes_acesso"
+            referencedColumns: ["tenant_id", "id"]
+          },
+        ]
+      }
       grupos_economicos: {
         Row: {
           created_at: string
@@ -3285,6 +3325,54 @@ export type Database = {
           },
         ]
       }
+      usuario_funcoes: {
+        Row: {
+          funcao_id: string
+          tenant_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          funcao_id: string
+          tenant_id: string
+          user_id: string
+        }
+        Update: {
+          funcao_id?: string
+          tenant_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "usuario_funcoes_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "usuario_funcoes_tenant_id_funcao_id_fkey"
+            columns: ["tenant_id", "funcao_id"]
+            isOneToOne: false
+            referencedRelation: "funcoes_acesso"
+            referencedColumns: ["tenant_id", "id"]
+          },
+          {
+            foreignKeyName: "usuario_funcoes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "usuario_funcoes_user_id_tenant_id_fkey"
+            columns: ["user_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenant_usuarios"
+            referencedColumns: ["user_id", "tenant_id"]
+          },
+        ]
+      }
       usuario_permissoes: {
         Row: {
           habilitado: boolean
@@ -4060,6 +4148,10 @@ export type Database = {
       marcar_participantes_origem: {
         Args: { _company_id: string }
         Returns: number
+      }
+      minhas_permissoes_efetivas: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
       }
       mover_grupo_plano: {
         Args: {

@@ -1,5 +1,10 @@
 # Roadmap — ajustes BI (25/09/2026)
 
+## Carregamento ECD e grade por função — 11/12
+- [ ] Identificar a falha ao carregar a ECD da Mangueplast: a importação 102026.txt contém 404 contas, 2.568 saldos e 345.371 lançamentos, em estado importado; sem erro recente nos registros consultados. Aguarda mensagem da etapa que trava ou arquivo do usuário, sem reaplicar dados reais.
+- [x] Grade em Usuários → Permissões com funções personalizadas, função superior, atribuição aos clientes e origem de cada permissão; exceção individual > função > ancestrais > padrão. Masters e gestão local preservados; listagem limitada ao escritório ativo.
+- [x] Treze testes aprovados; gestor temporário criou duas funções, definiu hierarquia, atribuiu ao cliente pela grade e releu após atualizar. Cliente temporário confirmou herança, exceção individual, nenhuma empresa de outro escritório e escrita em funções recusada. Telas computador/celular conferidas; funções, atribuições e acessos de teste removidos.
+
 ## Auditoria RPC e isolamento real — 10/12
 - [x] Revisadas 13 RPCs de consulta financeira: todas SECURITY DEFINER, search_path público fixo, execução anônima negada e checagem interna de empresa/escopo; auxiliares DFC sem execução direta por usuários e plano_escopo com autorização.
 - [x] Duas contas temporárias independentes, gestores locais sem administração geral nos escritórios reais Open e Beltrami: 26 consultas próprias válidas e 26 tentativas cruzadas bloqueadas; cinco tabelas por direção sem linhas alheias; parâmetros mistos recusados. Telas autenticadas exibem balanços próprios e não abrem empresa alheia. Quatro testes de papéis aprovados; dados contábeis preservados. Evidências e limites em .lovable/reviews/auditoria-isolamento-2026-12-10.md.

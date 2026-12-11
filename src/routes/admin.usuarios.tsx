@@ -22,6 +22,8 @@ import { BLOCOS_PERMISSAO, permitido, type MapaPermissoes, type PermissaoKey } f
 import { toast } from "sonner";
 import { createUsuario, updateUsuario, deleteUserAccount } from "@/lib/api/orkestria.functions";
 import { useAuth } from "@/hooks/use-auth";
+import { PermissoesGrade } from "@/components/permissoes-grade";
+import { resolverPermissao, type FuncaoAcesso } from "@/lib/permissoes-funcoes";
 
 export const Route = createFileRoute("/admin/usuarios")({ head: () => ({ meta: [
     { title: "Usuários do escritório — Orkestria BI" },
@@ -44,32 +46,40 @@ interface UsuarioRow {
 
 function Page() {
   const qc = useQueryClient();
-  const { userId } = useAuth();
+  const { userId, tenant } = useAuth();
   const [deleting, setDeleting] = useState<string | null>(null);
   const [editing, setEditing] = useState<UsuarioRow | null>(null);
   const [creating, setCreating] = useState<Tipo | null>(null);
   const [permissoesDe, setPermissoesDe] = useState<UsuarioRow | null>(null);
 
   const { data: companies } = useQuery({
-    queryKey: ["companies"],
+    queryKey: ["companies", tenant?.id],
+    enabled: !!tenant,
     queryFn: async () =>
-      (await supabase.from("companies").select("id,name").order("name")).data ?? [],
+      tenant ? (await supabase.from("companies").select("id,name").eq("tenant_id", tenant.id).order("name")).data ?? [] : [],
   });
 
   const { data: users } = useQuery({
-    queryKey: ["tenant-users"],
+    queryKey: ["tenant-users", tenant?.id],
+    enabled: !!tenant,
     queryFn: async (): Promise<UsuarioRow[]> => {
+      if (!tenant) return [];
       const [{ data: profs }, { data: vinculos }] = await Promise.all([
         supabase
-          .from("profiles")
-          .select("id, full_name, email, telefone, tipo_usuario")
-          .order("full_name"),
-        supabase.from("usuario_empresas").select("user_id, company_id, companies(name)"),
+          .from("tenant_usuarios")
+          .select("role, profiles(id, full_name, email, telefone)")
+          .eq("tenant_id", tenant.id).order("user_id"),
+        supabase.from("usuario_empresas").select("user_id, company_id, companies(name)").eq("tenant_id", tenant.id),
       ]);
-      return (profs ?? []).map((p: any) => ({
-        ...p,
+      return (profs ?? []).filter((v) => v.profiles).map((v) => ({
+        ...v.profiles,
+        id: v.profiles?.id ?? "",
+        full_name: v.profiles?.full_name ?? null,
+        email: v.profiles?.email ?? null,
+        telefone: v.profiles?.telefone ?? null,
+        tipo_usuario: v.role === "client" ? "cliente" : "admin_escritorio",
         empresas: (vinculos ?? [])
-          .filter((v: any) => v.user_id === p.id)
+          .filter((vinculo: any) => vinculo.user_id === v.profiles?.id)
           .map((v: any) => ({ id: v.company_id, name: v.companies?.name ?? "—" })),
       }));
     },
@@ -101,13 +111,14 @@ function Page() {
     <PortalShell variant="admin" title="Usuários">
       <Tabs defaultValue="colaboradores" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <TabsList>
+          <TabsList className="h-auto flex-wrap">
             <TabsTrigger value="colaboradores">
               Colaboradores <Badge variant="secondary" className="ml-2">{colaboradores.length}</Badge>
             </TabsTrigger>
             <TabsTrigger value="clientes">
               Clientes <Badge variant="secondary" className="ml-2">{clientes.length}</Badge>
             </TabsTrigger>
+            <TabsTrigger value="permissoes"><ShieldCheck className="mr-2 size-4" />Permissões</TabsTrigger>
           </TabsList>
         </div>
 
@@ -153,6 +164,7 @@ function Page() {
             onDelete={handleDelete}
           />
         </TabsContent>
+        <TabsContent value="permissoes"><PermissoesGrade /></TabsContent>
       </Tabs>
 
       <PermissoesDialog user={permissoesDe} onClose={() => setPermissoesDe(null)} />
@@ -495,17 +507,23 @@ function PermissoesDialog({ user, onClose }: { user: UsuarioRow | null; onClose:
   const [salvando, setSalvando] = useState(false);
   const tenantId = tenant?.id;
 
-  const { data } = useQuery({
+  const { data, isPending, error: erroPermissoes } = useQuery({
     queryKey: ["usuario-permissoes", user?.id, tenantId],
     enabled: !!user && !!tenantId,
     queryFn: async (): Promise<MapaPermissoes> => {
-      const { data, error } = await supabase
+      if (!user || !tenantId) throw new Error("Selecione o cliente e o escritório.");
+      const [individual, atribuicao, funcoes] = await Promise.all([supabase
         .from("usuario_permissoes")
         .select("permissao, habilitado")
-        .eq("user_id", user!.id)
-        .eq("tenant_id", tenantId!);
-      if (error) throw error;
-      return Object.fromEntries((data ?? []).map((r) => [r.permissao, r.habilitado]));
+        .eq("user_id", user.id)
+        .eq("tenant_id", tenantId),
+        supabase.from("usuario_funcoes").select("funcao_id").eq("tenant_id", tenantId).eq("user_id", user.id).maybeSingle(),
+        supabase.from("funcoes_acesso").select("*").eq("tenant_id", tenantId).order("nome").limit(500),
+      ]);
+      for (const r of [individual, atribuicao, funcoes]) if (r.error) throw new Error(r.error.message);
+      const mapaIndividual = Object.fromEntries((individual.data ?? []).map((r) => [r.permissao, r.habilitado]));
+      const lista = (funcoes.data ?? []).map((f): FuncaoAcesso => ({ ...f, permissoes: f.permissoes as MapaPermissoes }));
+      return Object.fromEntries(BLOCOS_PERMISSAO.flatMap((b) => b.itens).map((i) => [i.key, resolverPermissao(lista, atribuicao.data?.funcao_id ?? null, mapaIndividual, i.key).habilitado]));
     },
   });
   useEffect(() => { setMapa(data ?? {}); }, [data]);
@@ -528,6 +546,8 @@ function PermissoesDialog({ user, onClose }: { user: UsuarioRow | null; onClose:
       if (error) throw error;
       toast.success("Permissões salvas");
       qc.invalidateQueries({ queryKey: ["usuario-permissoes"] });
+      qc.invalidateQueries({ queryKey: ["grade-permissoes"] });
+      qc.invalidateQueries({ queryKey: ["minhas-permissoes"] });
       onClose();
     } catch (e: any) { toast.error(e.message || "Não foi possível salvar as permissões"); }
     finally { setSalvando(false); }
@@ -539,10 +559,12 @@ function PermissoesDialog({ user, onClose }: { user: UsuarioRow | null; onClose:
         <DialogHeader>
           <DialogTitle>Permissões — {user?.full_name ?? user?.email}</DialogTitle>
           <DialogDescription>
-            O cliente sempre vê apenas as empresas vinculadas, em modo leitura. Escolha o que fica habilitado.
+            O cliente sempre vê apenas as empresas vinculadas, em modo leitura. Ao salvar aqui, as escolhas passam a ser individuais, acima da função.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
+          {isPending && <p role="status">Carregando permissões…</p>}
+          {erroPermissoes && <p role="alert" className="text-destructive">Não foi possível carregar as permissões: {erroPermissoes.message}</p>}
           {BLOCOS_PERMISSAO.map((b) => {
             const keys = b.itens.map((i) => i.key);
             const todos = keys.every((k) => permitido(mapa, k));
@@ -581,7 +603,7 @@ function PermissoesDialog({ user, onClose }: { user: UsuarioRow | null; onClose:
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button onClick={salvar} disabled={salvando}>{salvando ? "Salvando..." : "Salvar permissões"}</Button>
+          <Button onClick={salvar} disabled={salvando || isPending || !!erroPermissoes || !tenantId}>{salvando ? "Salvando..." : "Salvar permissões"}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

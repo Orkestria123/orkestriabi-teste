@@ -701,6 +701,20 @@
       "when": 1797016796934,
       "tag": "0099_ecd_exclusao_em_lotes",
       "breakpoints": true
+    },
+    {
+      "idx": 100,
+      "version": "7",
+      "when": 1797020748044,
+      "tag": "0100_funcoes_hierarquicas_permissoes",
+      "breakpoints": true
+    },
+    {
+      "idx": 101,
+      "version": "7",
+      "when": 1797020821850,
+      "tag": "0101_indices_funcoes_permissoes",
+      "breakpoints": true
     }
   ]
 }

@@ -35,3 +35,4 @@
 - Diary participant groups follow the client's own trial balance when its codes overlap the default ranges; such allocations are saved as manual so divergence reprocessing preserves them.
 - Authorization derives the active tenant role from tenant_usuarios before legacy user_roles, reserves global administration to the approved master accounts, and reinforces manager-only writes with table triggers so security-definer routines cannot bypass tenant or client boundaries.
 - Client permissions live in usuario_permissoes per tenant (missing row = enabled) and gate BI navigation, pages, view toggles and exports; data isolation still relies on RLS, never on these flags.
+- Large ECD file deletion removes ECD child rows in authorized batches before deleting the import, and child-row guards accept cascade deletes after the parent guard, avoiding timeouts without weakening access checks.

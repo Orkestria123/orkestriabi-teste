@@ -694,6 +694,13 @@
       "when": 1796988047635,
       "tag": "0098_usuario_permissoes_desempenho",
       "breakpoints": true
+    },
+    {
+      "idx": 99,
+      "version": "7",
+      "when": 1797016796934,
+      "tag": "0099_ecd_exclusao_em_lotes",
+      "breakpoints": true
     }
   ]
 }

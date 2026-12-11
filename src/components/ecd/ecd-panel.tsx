@@ -899,6 +899,9 @@ export function EcdPanel({ tenantId, companyId }: Props) {
     setProgresso("Removendo o diário…");
     try {
       await apagarDiarioEcd(null);
+      setProgresso("Removendo as linhas do arquivo…");
+      // Em lotes: apagar centenas de milhares de partidas de uma vez estoura o prazo.
+      while (Number(await rpcEcd<number>("ecd_apagar_arquivo_lote", { _importacao_id: atual.id, _limite: 5000 }))) {}
       setProgresso("Removendo saldos e o arquivo…");
       const r = await rpcEcd<any>("ecd_excluir_importacao", { _importacao_id: atual.id });
       setSelecionada(null);

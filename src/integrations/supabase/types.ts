@@ -3756,6 +3756,10 @@ export type Database = {
         }
         Returns: Json
       }
+      ecd_apagar_arquivo_lote: {
+        Args: { _importacao_id: string; _limite?: number }
+        Returns: number
+      }
       ecd_apagar_diario_mes: {
         Args: {
           _competencia?: string

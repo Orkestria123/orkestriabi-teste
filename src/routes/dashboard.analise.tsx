@@ -9,7 +9,7 @@ import {
   useAvailablePeriods,
   useMonthlyStatement,
 } from "@/hooks/use-financial-data";
-import { useReceitaDespesaDetalhado } from "@/hooks/use-receita-despesa";
+import { usePontoEquilibrioContas } from "@/hooks/use-receita-despesa";
 
 import {
   agregarPorPeriodos,
@@ -19,7 +19,6 @@ import {
   type Granularidade,
   type MonthlyRow,
 } from "@/lib/analise-helpers";
-import { type NoArvore } from "@/lib/analise-receita-despesa";
 import { PeriodPicker } from "@/components/analise/period-picker";
 import { HighlightCard } from "@/components/analise/highlight-card";
 import {
@@ -29,13 +28,7 @@ import {
 import { ComparativoBarChart } from "@/components/analise/comparativo-bar-chart";
 import { PontoEquilibrioPanel } from "@/components/analise/ponto-equilibrio-panel";
 
-import {
-  calcularPontoEquilibrio,
-  type DespesaItem,
-} from "@/lib/analise-ponto-equilibrio";
-import { tipoCustoEfetivo, inferirAlocacaoGasto } from "@/lib/plano/tipo-custo";
-import { useBiQuery as useQuery } from "@/lib/demo/query";
-import { supabase } from "@/integrations/supabase/client";
+import { calcularPontoEquilibrio } from "@/lib/analise-ponto-equilibrio";
 import { cn } from "@/lib/utils";
 import { Maximize2, Minimize2, Loader2 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
@@ -132,48 +125,12 @@ export function Page() {
   const labelA = rotuloSelecao(granularidade, selA);
   const labelB = rotuloSelecao(granularidade, selB);
 
-  // Receita × Despesa detalhado — usado apenas pelo Ponto de Equilíbrio.
-  const { data: rdAtual } = useReceitaDespesaDetalhado(
+  // Contas de resultado categorizadas — usadas apenas pelo Ponto de Equilíbrio.
+  const { data: contasPE } = usePontoEquilibrioContas(
     companyId,
     periodosB,
     secao === "equilibrio",
   );
-
-
-  // Mapeamento tipo_custo (fixo/variavel) para Ponto de Equilíbrio
-  const { data: tipoCustoPlano = [] } = useQuery({
-    queryKey: ["plano-tipo-custo", companyId],
-    enabled: !!companyId && secao === "equilibrio",
-    queryFn: async () => {
-      const { data: c, error: ce } = await supabase
-        .from("companies")
-        .select("tenant_id")
-        .eq("id", companyId!)
-        .maybeSingle();
-      if (ce) throw ce;
-      const tenantId = (c as { tenant_id?: string } | null)?.tenant_id;
-      if (!tenantId) return [] as { classificacao: string; tipo_custo: string | null }[];
-      const { data, error } = await supabase
-        .from("plano_contas")
-        .select("classificacao, tipo_custo, company_id")
-        .eq("tenant_id", tenantId)
-        .or(`company_id.is.null,company_id.eq.${companyId}`)
-        .not("tipo_custo", "is", null);
-      if (error) throw error;
-      const porCls = new Map<string, { classificacao: string; tipo_custo: string | null }>();
-      for (const r of data ?? []) {
-        if (r.company_id == null) porCls.set(r.classificacao, r);
-      }
-      for (const r of data ?? []) {
-        if (r.company_id === companyId) porCls.set(r.classificacao, r);
-      }
-      return Array.from(porCls.values());
-    },
-    staleTime: 30 * 60 * 1000,
-    gcTime: 60 * 60 * 1000,
-  });
-
-
 
   const compRows: CompRow[] = useMemo(() => {
     const ar = agregarPorPeriodos(rows as MonthlyRow[], tipo, periodosA).byLinha;
@@ -316,33 +273,14 @@ export function Page() {
             Qual a receita mínima para a empresa não dar prejuízo? Quanto pode cair antes do vermelho?
           </p>
           {(() => {
-            if (!rdAtual) {
+            if (!contasPE) {
               return (
                 <Card className="p-8 text-center text-sm text-muted-foreground">
                   Carregando dados de despesa…
                 </Card>
               );
             }
-            // Coletar folhas de despesa com tipo_custo via matching de prefixo (mais longo)
-            const folhas: DespesaItem[] = [];
-            const walk = (n: NoArvore) => {
-              if (n.filhos.length === 0 && n.classificacao) {
-                folhas.push({
-                  classificacao: n.classificacao,
-                  descricao: n.descricao,
-                  // Com sinal: estorno/crédito de estoque reduz o custo.
-                  valor: n.valor,
-                  tipo_custo:
-                    tipoCustoEfetivo(n.classificacao, tipoCustoPlano) ??
-                    inferirAlocacaoGasto(n.classificacao, n.descricao)?.tipo ??
-                    null,
-                });
-              } else {
-                n.filhos.forEach(walk);
-              }
-            };
-            walk(rdAtual.raiz_despesa);
-            const resultado = calcularPontoEquilibrio(rdAtual.receita_total, folhas);
+            const resultado = calcularPontoEquilibrio(contasPE);
             return <PontoEquilibrioPanel resultado={resultado} labelPeriodo={labelB} />;
           })()}
         </TabsContent>

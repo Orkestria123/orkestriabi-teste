@@ -147,6 +147,49 @@ export type Database = {
           },
         ]
       }
+      alocacao_gasto_empresa: {
+        Row: {
+          categoria: string
+          company_id: string
+          conta_codigo: string
+          created_at: string
+          tenant_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          categoria: string
+          company_id: string
+          conta_codigo: string
+          created_at?: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          categoria?: string
+          company_id?: string
+          conta_codigo?: string
+          created_at?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alocacao_gasto_empresa_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alocacao_gasto_empresa_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       analise_configs: {
         Row: {
           created_at: string

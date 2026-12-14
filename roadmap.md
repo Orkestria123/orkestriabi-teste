@@ -1,5 +1,10 @@
 # Roadmap — ajustes BI (25/09/2026)
 
+## Ponto de Equilíbrio — planilha Mackerduz 14/12
+- [x] Planilha "DRE - 11/2026 - MC e PE": 172 contas com saldos iguais ao BI (mês e acumulado). 134 atribuições custo/despesa fixo/variável gravadas só para a Mackerduz (alocacao_gasto_empresa, migração 0103).
+- [x] Cálculo em /analise passa ao método da planilha: base na receita líquida, IR/CSLL e outras receitas fora dos gastos, PE bruto equivalente e PE financeiro. Oito testes; tela real da Mackerduz conferida: novembro PE R$ 3.354.236,62 e acumulado R$ 33.170.788,29, lucro líquido igual à planilha.
+- [ ] Pedágio (conta 4986): fixa e variável caem na mesma conta do BI; mantido como variável, diferença de R$ 480,99 em novembro e R$ 3.906,48 no ano — aguarda resposta do usuário. Método para todas as empresas também aguarda confirmação.
+
 ## Carregamento ECD e grade por função — 11/12
 - [x] Mangueplast: reproduzido 403 «permission denied for function ecd_marcar_encerramento» na sessão autenticada. Migração 0102 restitui execução autenticada com validação interna de gestão do tenant e empresa; anon permanece bloqueado. Etapa real da importação retornou 200 e tela ECD conferida sem erros; seis testes aprovados. Arquivo permanece em espera: não reaplicados saldos ou diário reais durante a verificação.
 - [x] Grade em Usuários → Permissões com funções personalizadas, função superior, atribuição aos clientes e origem de cada permissão; exceção individual > função > ancestrais > padrão. Masters e gestão local preservados; listagem limitada ao escritório ativo.

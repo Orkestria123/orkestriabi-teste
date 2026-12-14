@@ -21,22 +21,46 @@ interface Props {
   labelPeriodo: string;
 }
 
+const pct = (v: number) => `${(v * 100).toFixed(2).replace(".", ",")}%`;
+
 export function PontoEquilibrioPanel({ resultado, labelPeriodo }: Props) {
+  const r = resultado;
   const {
-    receita,
+    receita_liquida,
     custos_fixos,
+    despesas_fixas,
     custos_variaveis,
-    despesa_nao_classificada,
+    despesas_variaveis,
+    nao_classificado,
     cobertura_pct,
     margem_contribuicao_pct,
-    ponto_equilibrio_receita,
+    ponto_equilibrio: ponto_equilibrio_receita,
     margem_seguranca_pct,
     alavancagem_operacional,
     serie,
-  } = resultado;
+  } = r;
 
   const baixaCobertura = cobertura_pct < 0.6;
-  const semClassificacao = custos_fixos === 0 && custos_variaveis === 0;
+  const semClassificacao = !r.tem_classificacao;
+
+  const linhas: { rotulo: string; valor: number; destaque?: boolean }[] = [
+    { rotulo: "Receita bruta", valor: r.receita_bruta },
+    { rotulo: "(−) Deduções da receita", valor: -r.deducoes },
+    { rotulo: "Receita líquida", valor: receita_liquida, destaque: true },
+    { rotulo: "(−) Custos variáveis", valor: -custos_variaveis },
+    { rotulo: "(−) Despesas variáveis", valor: -despesas_variaveis },
+    { rotulo: "Margem de contribuição", valor: r.margem_contribuicao, destaque: true },
+    { rotulo: "(−) Custos fixos", valor: -custos_fixos },
+    { rotulo: "(−) Despesas fixas", valor: -despesas_fixas },
+    { rotulo: "Resultado após gastos fixos", valor: r.resultado_apos_fixos, destaque: true },
+    ...(Math.abs(nao_classificado) >= 0.005
+      ? [{ rotulo: "(−) Gastos sem classificação", valor: -nao_classificado }]
+      : []),
+    { rotulo: "(+) Outras receitas (financeiras e recuperações)", valor: r.outras_receitas },
+    { rotulo: "Lucro antes do IR e CSLL", valor: r.lucro_antes_ir, destaque: true },
+    { rotulo: "(−) IR e CSLL", valor: -r.ir_csll },
+    { rotulo: "Lucro líquido", valor: r.lucro_liquido, destaque: true },
+  ];
 
   if (semClassificacao) {
     return (
@@ -76,12 +100,12 @@ export function PontoEquilibrioPanel({ resultado, labelPeriodo }: Props) {
         <Kpi
           label="Ponto de Equilíbrio"
           value={ponto_equilibrio_receita != null ? formatBRL(ponto_equilibrio_receita) : "—"}
-          sub="Receita mínima para empatar"
+          sub="Receita líquida mínima para empatar"
         />
         <Kpi
           label="Margem de Contribuição"
           value={`${(margem_contribuicao_pct * 100).toFixed(2).replace(".", ",")}%`}
-          sub="Sobra após custos variáveis"
+          sub="Sobre a receita líquida, após gastos variáveis"
         />
         <Kpi
           label="Margem de Segurança"
@@ -119,7 +143,7 @@ export function PontoEquilibrioPanel({ resultado, labelPeriodo }: Props) {
       <Card className="p-4">
         <p className="text-sm font-medium mb-2">Receita × Custos — {labelPeriodo}</p>
         <p className="text-xs text-muted-foreground mb-4">
-          A linha azul (receita) cruza a vermelha (custo total) no Ponto de Equilíbrio.
+          A linha da receita líquida cruza a do custo total no Ponto de Equilíbrio.
           Acima desse ponto, a empresa dá lucro.
         </p>
         <div className="h-72">
@@ -159,10 +183,52 @@ export function PontoEquilibrioPanel({ resultado, labelPeriodo }: Props) {
       </Card>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <Mini label="Custos Fixos" value={custos_fixos} />
-        <Mini label="Custos Variáveis" value={custos_variaveis} />
-        <Mini label="Não classificado" value={despesa_nao_classificada} tone="warning" />
+        <Mini label="Gastos fixos (custos + despesas)" value={r.gastos_fixos} />
+        <Mini
+          label="PE em receita bruta equivalente"
+          value={r.ponto_equilibrio_bruta}
+        />
+        <Mini
+          label="PE financeiro (sem depreciação e amortização)"
+          value={r.ponto_equilibrio_financeiro}
+        />
       </div>
+
+      <Card className="p-4">
+        <p className="text-sm font-medium mb-3">
+          Margem de contribuição — {labelPeriodo}
+        </p>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-[10px] uppercase tracking-wider text-muted-foreground border-b border-border">
+                <th className="text-left font-medium py-2">Linha</th>
+                <th className="text-right font-medium py-2">Valor</th>
+                <th className="text-right font-medium py-2 w-24">% RL</th>
+              </tr>
+            </thead>
+            <tbody>
+              {linhas.map((l) => (
+                <tr
+                  key={l.rotulo}
+                  className={`border-b border-border/50 last:border-0 ${l.destaque ? "font-semibold bg-muted/40" : ""}`}
+                >
+                  <td className="py-1.5 pr-3">{l.rotulo}</td>
+                  <td className={`py-1.5 text-right tabular-nums whitespace-nowrap ${l.valor < 0 ? "text-destructive" : ""}`}>
+                    {formatBRL(l.valor)}
+                  </td>
+                  <td className="py-1.5 text-right tabular-nums text-muted-foreground">
+                    {receita_liquida !== 0 ? pct(l.valor / receita_liquida) : "—"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-[11px] text-muted-foreground">
+          Depreciação e amortização incluídas nos gastos fixos: {formatBRL(r.depreciacao_amortizacao)}.
+        </p>
+      </Card>
     </div>
   );
 }
@@ -195,12 +261,12 @@ function Kpi({
   );
 }
 
-function Mini({ label, value, tone = "neutral" }: { label: string; value: number; tone?: "warning" | "neutral" }) {
+function Mini({ label, value, tone = "neutral" }: { label: string; value: number | null; tone?: "warning" | "neutral" }) {
   return (
     <Card className="p-3 flex items-center justify-between">
       <span className="text-xs text-muted-foreground">{label}</span>
       <span className={`text-sm font-semibold tabular-nums ${tone === "warning" ? "text-warning" : ""}`}>
-        {formatBRL(value)}
+        {value != null ? formatBRL(value) : "—"}
       </span>
     </Card>
   );

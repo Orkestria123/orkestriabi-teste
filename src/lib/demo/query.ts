@@ -47,6 +47,14 @@ export function demoQueryData(key: readonly unknown[]): unknown {
   if (name === "dashboard-indices-visiveis") return [];
   if (name === "analise-configs") return demoAnalyses.filter((r)=>!key[2]||r.visivel);
   if (name === "plano-tipo-custo") return [{classificacao:"3.02.01.02",tipo_custo:"variavel"},{classificacao:"3.02.01.08",tipo_custo:"fixo"},{classificacao:"3.06.01.01",tipo_custo:"fixo"},{classificacao:"3.06.01.02",tipo_custo:"variavel"}];
+  if (name === "ponto-equilibrio-contas") {
+    const d = demoRevenueExpense(String(key[2]).split(",").filter(Boolean), String(key[1]));
+    const cat: Record<string, string> = {"3.02.01.02":"custo_variavel","3.02.01.08":"custo_fixo","3.06.01.01":"despesa_fixa","3.06.01.02":"despesa_variavel"};
+    return [
+      {codigo:"3.01",classificacao:"3.01",descricao:"Receita líquida",categoria:"receita",valor:d.receita_total},
+      ...d.raiz_despesa.filhos.map((f)=>({codigo:f.classificacao,classificacao:f.classificacao,descricao:f.descricao,categoria:cat[f.classificacao] ?? "sem_classificacao",valor:-f.valor})),
+    ];
+  }
   if (name === "receita-despesa") return demoRevenueExpense(String(key[3]).split(",").filter(Boolean),String(key[2]));
   if (name === "drilldown-lanc") return {entries:[],saldoInicial:[],contasMap:{},contasEncontradas:0,minCompetencia:key[3],maxCompetencia:key[4],ajustes:[]};
   if (name === "indic-explicacao") return "Indicador calculado exclusivamente sobre os valores fictícios da Modelo Ltda. A fórmula e a evolução mensal permitem avaliar o desempenho do período.";

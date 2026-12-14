@@ -722,6 +722,13 @@
       "when": 1797021201480,
       "tag": "0102_ecd_encerramento_acesso_autorizado",
       "breakpoints": true
+    },
+    {
+      "idx": 103,
+      "version": "7",
+      "when": 1797273243534,
+      "tag": "0103_alocacao_gasto_empresa",
+      "breakpoints": true
     }
   ]
 }

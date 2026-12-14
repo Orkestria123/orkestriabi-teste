@@ -15,6 +15,13 @@
 import { supabase } from "@/integrations/supabase/client";
 import { getMapaDeLinhas } from "@/lib/plano/mapa-linhas";
 import { lerTudo, countNaPrimeira } from "@/lib/supabase-paginado";
+import {
+  categorizarContasPE,
+  ehCategoriaGasto,
+  type CategoriaGasto,
+  type ContaPE,
+  type LinhaDrePE,
+} from "@/lib/analise-ponto-equilibrio";
 
 const DEFAULT_RECEITA_PREFIX = ["3.01", "3.10"];
 const DEFAULT_DESPESA_PREFIX = ["3.06", "3.15"];
@@ -42,6 +49,8 @@ interface PlanoRow {
   classificacao: string;
   descricao: string;
   nivel: number;
+  tipo_custo?: string | null;
+  classe_gasto?: string | null;
 }
 
 interface SaldoRow {
@@ -125,7 +134,7 @@ async function carregarBase(companyId: string): Promise<BaseEmpresa> {
       lerTudo<PlanoRow>((from, to) =>
         supabase
           .from("plano_contas")
-          .select("codigo,classificacao,descricao,nivel", countNaPrimeira(from))
+          .select("codigo,classificacao,descricao,nivel,tipo_custo,classe_gasto", countNaPrimeira(from))
           .or(`company_id.eq.${companyId}${tenantId ? `,company_id.is.null` : ""}`)
           .eq("ativo", true)
           .like("classificacao", "3.%")
@@ -258,6 +267,64 @@ export async function montarReceitaDespesaDetalhado(
   calcularPercentuais(raiz_despesa, receita_total, raiz_despesa.valor);
 
   return { competencias, receita_total, despesa_total, raiz_receita, raiz_despesa };
+}
+
+/**
+ * Contas de resultado do período já categorizadas para a Margem de
+ * Contribuição e o Ponto de Equilíbrio. Trabalha por CONTA (não por
+ * classificação): contas diferentes podem dividir a mesma classificação e
+ * ter atribuições distintas. A atribuição da empresa vence o plano do
+ * escritório; o plano vence a sugestão automática.
+ */
+export async function montarContasPontoEquilibrio(
+  companyId: string,
+  competencias: string[],
+): Promise<ContaPE[]> {
+  if (!companyId || competencias.length === 0) return [];
+  const [{ plano, prefixosMapeados }, saldos, alocacoes] = await Promise.all([
+    carregarBase(companyId),
+    lerTudo<SaldoRow>((from, to) =>
+      supabase
+        .from("saldos_mensais")
+        .select("conta_codigo,competencia,movimento,total_debitos,total_creditos", countNaPrimeira(from))
+        .eq("company_id", companyId)
+        .in("competencia", competencias)
+        .order("conta_codigo")
+        .order("competencia")
+        .range(from, to),
+      "saldos ponto de equilíbrio",
+    ),
+    lerTudo<{ conta_codigo: string; categoria: string }>((from, to) =>
+      supabase
+        .from("alocacao_gasto_empresa")
+        .select("conta_codigo,categoria", countNaPrimeira(from))
+        .eq("company_id", companyId)
+        .order("conta_codigo")
+        .range(from, to),
+      "atribuições de gasto da empresa",
+    ),
+  ]);
+
+  const alocacoesEmpresa = new Map<string, CategoriaGasto>();
+  for (const a of alocacoes) {
+    if (ehCategoriaGasto(a.categoria)) alocacoesEmpresa.set(a.conta_codigo, a.categoria);
+  }
+
+  const linhas: LinhaDrePE[] =
+    prefixosMapeados.length > 0
+      ? prefixosMapeados.map((l) => ({ prefixo: l.prefixo, lado: l.lado, linha: l.linha }))
+      : [
+          ...DEFAULT_RECEITA_PREFIX.map((prefixo) => ({ prefixo, lado: "receita" as Lado, linha: "" })),
+          { prefixo: "3", lado: "despesa" as Lado, linha: "" },
+        ];
+
+  const valores = new Map<string, number>();
+  for (const s of saldos) {
+    const v = (Number(s.total_creditos) || 0) - (Number(s.total_debitos) || 0);
+    valores.set(s.conta_codigo, (valores.get(s.conta_codigo) ?? 0) + v);
+  }
+
+  return categorizarContasPE({ plano, linhas, valores, alocacoesEmpresa });
 }
 
 function emptyDetalhado(competencias: string[]): ReceitaDespesaDetalhado {

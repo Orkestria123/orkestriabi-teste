@@ -19,11 +19,13 @@ import { AlertTriangle, Settings2 } from "lucide-react";
 interface Props {
   resultado: PontoEquilibrioResultado;
   labelPeriodo: string;
+  /** IR e CSLL estão sendo tratados como despesa variável. */
+  irVariavel?: boolean;
 }
 
 const pct = (v: number) => `${(v * 100).toFixed(2).replace(".", ",")}%`;
 
-export function PontoEquilibrioPanel({ resultado, labelPeriodo }: Props) {
+export function PontoEquilibrioPanel({ resultado, labelPeriodo, irVariavel = false }: Props) {
   const r = resultado;
   const {
     receita_liquida,
@@ -49,6 +51,7 @@ export function PontoEquilibrioPanel({ resultado, labelPeriodo }: Props) {
     { rotulo: "Receita líquida", valor: receita_liquida, destaque: true },
     { rotulo: "(−) Custos variáveis", valor: -custos_variaveis },
     { rotulo: "(−) Despesas variáveis", valor: -despesas_variaveis },
+    ...(irVariavel ? [{ rotulo: "(−) IR e CSLL (como despesa variável)", valor: -r.ir_csll_variavel }] : []),
     { rotulo: "Margem de contribuição", valor: r.margem_contribuicao, destaque: true },
     { rotulo: "(−) Custos fixos", valor: -custos_fixos },
     { rotulo: "(−) Despesas fixas", valor: -despesas_fixas },
@@ -57,8 +60,12 @@ export function PontoEquilibrioPanel({ resultado, labelPeriodo }: Props) {
       ? [{ rotulo: "(−) Gastos sem classificação", valor: -nao_classificado }]
       : []),
     { rotulo: "(+) Outras receitas (financeiras e recuperações)", valor: r.outras_receitas },
-    { rotulo: "Lucro antes do IR e CSLL", valor: r.lucro_antes_ir, destaque: true },
-    { rotulo: "(−) IR e CSLL", valor: -r.ir_csll },
+    ...(irVariavel
+      ? []
+      : [
+          { rotulo: "Lucro antes do IR e CSLL", valor: r.lucro_antes_ir, destaque: true },
+          { rotulo: "(−) IR e CSLL", valor: -r.ir_csll },
+        ]),
     { rotulo: "Lucro líquido", valor: r.lucro_liquido, destaque: true },
   ];
 
@@ -105,7 +112,11 @@ export function PontoEquilibrioPanel({ resultado, labelPeriodo }: Props) {
         <Kpi
           label="Margem de Contribuição"
           value={`${(margem_contribuicao_pct * 100).toFixed(2).replace(".", ",")}%`}
-          sub="Sobre a receita líquida, após gastos variáveis"
+          sub={
+            irVariavel
+              ? "Sobre a receita líquida, após gastos variáveis e IR/CSLL"
+              : "Sobre a receita líquida, após gastos variáveis"
+          }
         />
         <Kpi
           label="Margem de Segurança"

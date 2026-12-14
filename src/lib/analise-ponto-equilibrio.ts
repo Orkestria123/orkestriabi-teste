@@ -10,6 +10,8 @@
 //   PE financeiro = (gastos fixos − depreciação e amortização) ÷ índice de MC
 //   Margem de segurança = (receita líquida − PE) ÷ receita líquida
 // Outras receitas e IR/CSLL não são gasto fixo nem variável: entram só no lucro.
+// Opção para empresas do Lucro Presumido: como o IR e a CSLL incidem sobre o
+// faturamento, podem ser tratados como despesa variável (reduzem a MC).
 
 import {
   classeGastoEfetivo,
@@ -233,6 +235,8 @@ export interface PontoEquilibrioResultado {
   outras_receitas: number;
   lucro_antes_ir: number;
   ir_csll: number;
+  /** IR e CSLL tratados como despesa variável (opção do Lucro Presumido). */
+  ir_csll_variavel: number;
   lucro_liquido: number;
   /** (fixos + variáveis) ÷ (fixos + variáveis + não classificado). */
   cobertura_pct: number;
@@ -246,7 +250,20 @@ export interface PontoEquilibrioResultado {
   tem_classificacao: boolean;
 }
 
-export function calcularPontoEquilibrio(contas: ContaPE[]): PontoEquilibrioResultado {
+/** O regime do cadastro da empresa é Lucro Presumido (aceita as duas grafias gravadas). */
+export function ehLucroPresumido(regime: string | null | undefined): boolean {
+  return /presumido/.test(normalizarNome(regime ?? ""));
+}
+
+export interface OpcoesPontoEquilibrio {
+  /** Trata IR e CSLL como despesa variável (apenas Lucro Presumido). */
+  irCsllVariavel?: boolean;
+}
+
+export function calcularPontoEquilibrio(
+  contas: ContaPE[],
+  opcoes: OpcoesPontoEquilibrio = {},
+): PontoEquilibrioResultado {
   const soma: Record<CategoriaPE, number> = {
     receita: 0, deducao: 0, custo_fixo: 0, custo_variavel: 0, despesa_fixa: 0,
     despesa_variavel: 0, outras_receitas: 0, ir_csll: 0, sem_classificacao: 0, fora: 0,
@@ -268,9 +285,11 @@ export function calcularPontoEquilibrio(contas: ContaPE[]): PontoEquilibrioResul
   const despesas_fixas = -soma.despesa_fixa;
   const nao_classificado = -soma.sem_classificacao;
   const outras_receitas = soma.outras_receitas;
-  const ir_csll = -soma.ir_csll;
+  const ir_csll_total = -soma.ir_csll;
+  const ir_csll_variavel = opcoes.irCsllVariavel ? ir_csll_total : 0;
+  const ir_csll = ir_csll_total - ir_csll_variavel;
 
-  const variaveis = custos_variaveis + despesas_variaveis;
+  const variaveis = custos_variaveis + despesas_variaveis + ir_csll_variavel;
   const gastos_fixos = custos_fixos + despesas_fixas;
   const mc = receita_liquida - variaveis;
   const mc_pct = receita_liquida > 0 ? mc / receita_liquida : 0;
@@ -300,7 +319,7 @@ export function calcularPontoEquilibrio(contas: ContaPE[]): PontoEquilibrioResul
     receita_bruta, deducoes, receita_liquida, custos_variaveis, despesas_variaveis,
     margem_contribuicao: mc, margem_contribuicao_pct: mc_pct,
     custos_fixos, despesas_fixas, gastos_fixos, resultado_apos_fixos, nao_classificado,
-    outras_receitas, lucro_antes_ir, ir_csll, lucro_liquido, cobertura_pct,
+    outras_receitas, lucro_antes_ir, ir_csll, ir_csll_variavel, lucro_liquido, cobertura_pct,
     ponto_equilibrio: pe, ponto_equilibrio_bruta: pe_bruta,
     depreciacao_amortizacao: depAmort, ponto_equilibrio_financeiro: pe_fin,
     margem_seguranca_pct: margem_seg, alavancagem_operacional: gao, serie,

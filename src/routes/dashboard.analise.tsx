@@ -28,7 +28,9 @@ import {
 import { ComparativoBarChart } from "@/components/analise/comparativo-bar-chart";
 import { PontoEquilibrioPanel } from "@/components/analise/ponto-equilibrio-panel";
 
-import { calcularPontoEquilibrio } from "@/lib/analise-ponto-equilibrio";
+import { calcularPontoEquilibrio, ehLucroPresumido } from "@/lib/analise-ponto-equilibrio";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { Maximize2, Minimize2, Loader2 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
@@ -71,6 +73,8 @@ export function Page() {
   const [tipo, setTipo] = useState<Tipo>("DRE");
   const [presentation, setPresentation] = useState(false);
   const [secao, setSecao] = useState<string>("comparativo");
+  const [irCsllVariavel, setIrCsllVariavel] = useState(false);
+  const lucroPresumido = ehLucroPresumido(company?.regime_tributario);
 
   useEffect(() => {
     if (availablePeriods.length === 0) return;
@@ -224,6 +228,7 @@ export function Page() {
           setPeriodosA={setSelA}
           setPeriodosB={setSelB}
           availablePeriods={availablePeriods}
+          unico={secao === "equilibrio"}
         />
       </Card>
 
@@ -280,8 +285,35 @@ export function Page() {
                 </Card>
               );
             }
-            const resultado = calcularPontoEquilibrio(contasPE);
-            return <PontoEquilibrioPanel resultado={resultado} labelPeriodo={labelB} />;
+            const irVariavel = lucroPresumido && irCsllVariavel;
+            const resultado = calcularPontoEquilibrio(contasPE, { irCsllVariavel: irVariavel });
+            return (
+              <>
+                {lucroPresumido && (
+                  <Card className="p-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+                    <div className="min-w-0">
+                      <Label htmlFor="ir-csll-variavel" className="text-sm font-medium">
+                        Tratar IR e CSLL como despesa variável
+                      </Label>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Empresa do Lucro Presumido: o IR e a CSLL acompanham o faturamento. Ligado,
+                        entram na margem de contribuição e no ponto de equilíbrio.
+                      </p>
+                    </div>
+                    <Switch
+                      id="ir-csll-variavel"
+                      checked={irCsllVariavel}
+                      onCheckedChange={setIrCsllVariavel}
+                    />
+                  </Card>
+                )}
+                <PontoEquilibrioPanel
+                  resultado={resultado}
+                  labelPeriodo={labelB}
+                  irVariavel={irVariavel}
+                />
+              </>
+            );
           })()}
         </TabsContent>
 

@@ -14,6 +14,8 @@ interface Props {
   setPeriodosA: (v: string[]) => void;
   setPeriodosB: (v: string[]) => void;
   availablePeriods: string[];
+  /** Mostra um único período (o B), para análises sem comparação. */
+  unico?: boolean;
 }
 
 interface SeletorProps {
@@ -80,7 +82,7 @@ function SeletorMultiplo({ titulo, granularidade, valores, setValores, opcoes }:
 }
 
 export function PeriodPicker({
-  granularidade, setGranularidade, periodosA, periodosB, setPeriodosA, setPeriodosB, availablePeriods,
+  granularidade, setGranularidade, periodosA, periodosB, setPeriodosA, setPeriodosB, availablePeriods, unico = false,
 }: Props) {
   const opcoes =
     granularidade === "ano"
@@ -91,7 +93,7 @@ export function PeriodPicker({
     <div className="space-y-2">
       <div className="flex flex-wrap items-end gap-3">
         <div>
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1.5">Comparar por</p>
+          <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1.5">{unico ? "Analisar por" : "Comparar por"}</p>
           <div className="inline-flex rounded-lg border border-border bg-card p-0.5">
             {(["ano", "mes"] as const).map((g) => (
               <button
@@ -108,15 +110,17 @@ export function PeriodPicker({
           </div>
         </div>
 
+        {!unico && (
+          <SeletorMultiplo
+            titulo="Período A"
+            granularidade={granularidade}
+            valores={periodosA}
+            setValores={setPeriodosA}
+            opcoes={opcoes}
+          />
+        )}
         <SeletorMultiplo
-          titulo="Período A"
-          granularidade={granularidade}
-          valores={periodosA}
-          setValores={setPeriodosA}
-          opcoes={opcoes}
-        />
-        <SeletorMultiplo
-          titulo="Período B"
+          titulo={unico ? "Período" : "Período B"}
           granularidade={granularidade}
           valores={periodosB}
           setValores={setPeriodosB}
@@ -126,7 +130,9 @@ export function PeriodPicker({
       <p className="text-[11px] text-muted-foreground">
         {granularidade === "ano"
           ? "No exercício (ano), o cálculo usa todos os meses disponíveis do ano escolhido."
-          : "Marque quantos meses quiser em cada lado; os valores são somados (no balanço, vale o saldo do último mês)."}
+          : unico
+            ? "Marque quantos meses quiser; os valores são somados."
+            : "Marque quantos meses quiser em cada lado; os valores são somados (no balanço, vale o saldo do último mês)."}
       </p>
     </div>
   );

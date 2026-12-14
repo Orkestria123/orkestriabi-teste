@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   calcularPontoEquilibrio,
+  ehLucroPresumido,
   classificarContaPE,
   type CategoriaPE,
   type ContaPE,
@@ -82,5 +83,30 @@ describe("categoria de cada conta", () => {
     expect(classificarContaPE({ ...base, lado: "receita" })).toBe("outras_receitas");
     expect(classificarContaPE(base)).toBe("sem_classificacao");
     expect(classificarContaPE({ ...base, lado: "receita", linhaDistribuicao: true })).toBe("fora");
+  });
+});
+
+describe("IR e CSLL como despesa variável (Lucro Presumido)", () => {
+  const r = calcularPontoEquilibrio(novembro, { irCsllVariavel: true });
+
+  it("reduz a margem de contribuição e eleva o ponto de equilíbrio", () => {
+    expect(r.ir_csll_variavel).toBeCloseTo(147111.04, 2);
+    expect(r.ir_csll).toBe(0);
+    expect(r.margem_contribuicao).toBeCloseTo(1600013.2 - 147111.04, 2);
+    expect(r.ponto_equilibrio).toBeCloseTo((1379698.11 * 3890039.82) / (1600013.2 - 147111.04), 2);
+    expect(r.gastos_fixos).toBeCloseTo(1379698.11, 2);
+  });
+
+  it("não altera o lucro líquido", () => {
+    expect(r.lucro_liquido).toBeCloseTo(81222.78, 2);
+    expect(r.lucro_antes_ir).toBeCloseTo(81222.78, 2);
+  });
+
+  it("vale só para empresas do Lucro Presumido", () => {
+    expect(ehLucroPresumido("Lucro Presumido")).toBe(true);
+    expect(ehLucroPresumido("lucro_presumido")).toBe(true);
+    expect(ehLucroPresumido("Lucro Real")).toBe(false);
+    expect(ehLucroPresumido("Simples Nacional")).toBe(false);
+    expect(ehLucroPresumido(null)).toBe(false);
   });
 });

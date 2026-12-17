@@ -1,5 +1,9 @@
 # Roadmap — ajustes BI (25/09/2026)
 
+## Ozelame 2025 e drill-down da DRE — 17/12
+- [x] Validar o Balanço da Ozelame em 2025 contra a ECD e eliminar somente a duplicidade comprovada da conta Santa Eulalia (códigos 334 e 7551), sem alterar a ECD original. Migração 0104 corrige o retorno DELETE da trava autorizada; 12 meses reaplicados, 100 aberturas com soma zero, movimento mensal zero e 70 lançamentos apenas em 7551. Contábil e Gerencial fecham nos 12 meses; dezembro Ativo = Passivo + PL = R$ 2.313.510,38.
+- [x] Limitar a largura do detalhamento da DRE, alinhá-lo à direita/sob o acumulado e conferir uma seleção de um mês, vários meses e tela estreita. Máximo 1.152 px, limite pela janela e alinhamento à esquerda abaixo de 640 px; testes reais em 12 meses, dezembro e 407 px sem erros.
+
 ## Ponto de Equilíbrio — planilha Mackerduz 14/12
 - [x] Planilha "DRE - 11/2026 - MC e PE": 172 contas com saldos iguais ao BI (mês e acumulado). 134 atribuições custo/despesa fixo/variável gravadas só para a Mackerduz (alocacao_gasto_empresa, migração 0103).
 - [x] Cálculo em /analise passa ao método da planilha: base na receita líquida, IR/CSLL e outras receitas fora dos gastos, PE bruto equivalente e PE financeiro. Oito testes; tela real da Mackerduz conferida: novembro PE R$ 3.354.236,62 e acumulado R$ 33.170.788,29, lucro líquido igual à planilha.

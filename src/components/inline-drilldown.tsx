@@ -299,13 +299,16 @@ function DrilldownTable({
   };
 
   return (
-    <div className="rounded border bg-card">
+    // Não acompanha o número de meses da demonstração: no desktop fica sob o
+    // acumulado, à direita; na tela estreita ocupa o espaço disponível e a
+    // rolagem horizontal fica contida na própria tabela.
+    <div data-testid="drilldown-table" className="ml-0 w-[min(72rem,100%,calc(100vw-3.5rem))] min-w-[min(40rem,100%,calc(100vw-3.5rem))] rounded border bg-card sm:ml-auto">
       {showConta && (
-        <div className="flex items-center justify-between gap-2 border-b px-2 py-1.5 text-[10px]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b px-2 py-1.5 text-[10px]">
           <span className="text-muted-foreground">
             {grupos.length} conta{grupos.length === 1 ? "" : "s"} com movimento
           </span>
-          <div className="flex items-center gap-1">
+          <div className="flex flex-wrap items-center gap-1">
             <button
               type="button"
               onClick={() => setAgrupar(true)}

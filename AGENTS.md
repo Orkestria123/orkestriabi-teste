@@ -34,6 +34,7 @@
 - DRE presentation rows come from estrutura_padrao keyed by plan classification; tenants whose plan uses different accumulator codes (e.g. Beltrami 3.90.99) get their own estrutura rows instead of code branches.
 - Diary participant groups follow the client's own trial balance when its codes overlap the default ranges; such allocations are saved as manual so divergence reprocessing preserves them.
 - Authorization derives the active tenant role from tenant_usuarios before legacy user_roles, reserves global administration to the approved master accounts, and reinforces manager-only writes with table triggers so security-definer routines cannot bypass tenant or client boundaries.
+- The shared tenant/company write trigger returns OLD after authorizing DELETE and NEW otherwise; returning NEW on DELETE silently skips authorized cleanup and leaves stale ECD destinations duplicated.
 - Client permissions live in usuario_permissoes per tenant (missing row = enabled) and gate BI navigation, pages, view toggles and exports; data isolation still relies on RLS, never on these flags.
 - Client consultation functions inherit permissions within one tenant; individual overrides take precedence, effective permissions are resolved for the authenticated active membership, and function assignments never grant administrative roles or company access.
 - Large ECD file deletion removes ECD child rows in authorized batches before deleting the import, and child-row guards accept cascade deletes after the parent guard, avoiding timeouts without weakening access checks.

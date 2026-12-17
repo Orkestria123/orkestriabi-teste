@@ -729,6 +729,13 @@
       "when": 1797273243534,
       "tag": "0103_alocacao_gasto_empresa",
       "breakpoints": true
+    },
+    {
+      "idx": 104,
+      "version": "7",
+      "when": 1797512219509,
+      "tag": "0104_corrigir_retorno_exclusao_trigger",
+      "breakpoints": true
     }
   ]
 }
